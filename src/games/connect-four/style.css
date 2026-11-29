@@ -1,0 +1,205 @@
+.connect-four-header {
+  margin: 0 auto 1.25rem;
+  text-align: center;
+}
+
+.connect-four-page .back-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: #3649a5;
+  font-weight: 700;
+}
+
+.connect-four-card {
+  width: min(100%, 54rem);
+  margin: 0 auto;
+  padding: clamp(0.75rem, 4vw, 2rem);
+  border: 1px solid #dfe5f2;
+  border-radius: 1.5rem;
+  background: #fff;
+  box-shadow: 0 1rem 3rem rgb(34 48 80 / 7%);
+}
+
+.connect-four-card h2 {
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+.legend-disc {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+.disc--red,
+.legend-disc--red {
+  background: #d83c4e;
+}
+
+.disc--yellow,
+.legend-disc--yellow {
+  background: #f2bd24;
+}
+
+.connect-four-help {
+  margin: 0 auto 0.75rem;
+  color: #566176;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.connect-four-status {
+  display: grid;
+  min-height: 3.25rem;
+  place-items: center;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.65rem;
+  background: #eef2ff;
+  color: #263a91;
+  font-weight: 800;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.board-wrap {
+  width: min(100%, 43rem);
+  margin: 0 auto;
+}
+
+.column-controls {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(0.2rem, 1vw, 0.5rem);
+  margin-bottom: 0.45rem;
+}
+
+.column-button {
+  min-width: 0;
+  min-height: 2.8rem;
+  padding: 0.3rem;
+  border: 1px solid #cbd3e8;
+  border-radius: 0.55rem;
+  background: #f7f8ff;
+  color: #263456;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+
+.column-button:hover:not(:disabled) {
+  border-color: #5369c8;
+  background: #eef2ff;
+}
+
+.column-button:disabled {
+  color: #828b9d;
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.connect-four-board {
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.2rem, 1vw, 0.5rem);
+  padding: clamp(0.35rem, 1.6vw, 0.75rem);
+  border: 2px solid #294d9f;
+  border-radius: 1rem;
+  background: #3867c4;
+  box-shadow: inset 0 0.3rem 0.7rem rgb(16 36 77 / 28%);
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(0.2rem, 1vw, 0.5rem);
+}
+
+.board-cell {
+  display: grid;
+  min-width: 0;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: clamp(0.14rem, 0.8vw, 0.35rem);
+  border-radius: 50%;
+  background: #264f9f;
+}
+
+.disc {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: inset 0 0.2rem 0.35rem rgb(19 34 66 / 18%);
+}
+
+.disc--empty {
+  background: #eaf0fc;
+}
+
+.disc--winning {
+  outline: clamp(2px, 0.7vw, 5px) solid #fff;
+  outline-offset: -0.2rem;
+}
+
+.connect-four-legend {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+  color: #45516a;
+  font-weight: 700;
+}
+
+.connect-four-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend-disc {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.connect-four-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.connect-four-restart {
+  min-height: 2.8rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid #cbd3e8;
+  border-radius: 0.7rem;
+  background: #f7f8ff;
+  color: #263456;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+
+@media (max-width: 520px) {
+  .connect-four-card {
+    padding: 0.65rem;
+  }
+
+  .connect-four-board {
+    gap: 0.2rem;
+    border-radius: 0.7rem;
+  }
+
+  .board-cell {
+    padding: 0.12rem;
+  }
+
+  .column-button {
+    min-height: 2.5rem;
+  }
+}

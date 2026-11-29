@@ -17,4 +17,7 @@ dist/games/same-game/*
 !dist/games/pong/
 dist/games/pong/*
 !dist/games/pong/**
+!dist/games/connect-four/
+dist/games/connect-four/*
+!dist/games/connect-four/**
 .DS_Store
