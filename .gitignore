@@ -20,4 +20,8 @@ dist/games/pong/*
 !dist/games/connect-four/
 dist/games/connect-four/*
 !dist/games/connect-four/**
+!dist/games/peg-solitaire/
+dist/games/peg-solitaire/*
+!dist/games/peg-solitaire/**
+/artifacts/
 .DS_Store
