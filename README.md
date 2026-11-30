@@ -33,7 +33,7 @@ Pull Requestにする前に、次のコマンドを実行します。
 
     npm run check
 
-このコマンドはJavaScriptの構文、TypeScriptの型検査、自動テストを確認します。静的ビルドは `npm run build` と `npm run build:snake` で確認し、GitHub Actionsでも両方を実行します。
+このコマンドはJavaScriptの構文、TypeScriptの型検査、Node.js組み込みの自動テストを確認します。Rustの既存テストは `cargo test --manifest-path src/games/same-game/Cargo.toml --locked` で実行し、GitHub Actionsでも確認します。C#/.NETのロジックを追加する場合は、使用するSDKのセットアップと `dotnet test` をそのIssue・PRのCI工程に加えます。静的ビルドは `npm run build` と `npm run build:snake` で確認し、GitHub Actionsでも両方を実行します。
 
 ## GitHubの初回設定
 
@@ -49,7 +49,7 @@ CIの成功をマージの必須条件にするには、GitHubの Settings → B
 
 ## ゲームを追加するとき
 
-ゲームの仕様と完了条件をIssueに書きます。各ゲームの実装は src/games/<game-id>/ にまとめ、ルールや状態を扱うロジックには自動テストを用意します。テストにはNode.js組み込みのテストランナーを使います。操作方法、開始・終了条件、やり直し方法も利用者に分かるようにします。
+ゲームの仕様と完了条件をIssueに書きます。各ゲームの実装は src/games/<game-id>/ にまとめ、ルールや状態を扱うロジックには自動テストを用意します。JavaScriptはNode.js組み込みの `node --test`、Rustは `cargo test`、C#/.NETは `dotnet test` を使います。ほかの言語やフレームワークの場合は、Issueで選定理由と標準的なテスト方法を説明します。テストと静的ビルドは必要なSDK・ツールを含めてCIでも実行します。既存の `npm run check` も引き続き必須です。操作方法、開始・終了条件、やり直し方法も利用者に分かるようにします。
 
 画面を確認するときは、キーボード操作、タッチ操作、狭い画面での表示も確認項目に含めます。
 
