@@ -18,6 +18,7 @@
     "build:pong": "vite build --config vite.pong.config.js && node scripts/compress-pong.js",
     "build:connect-four": "vite build --config vite.connect-four.config.js",
     "build:peg-solitaire": "dotnet publish src/games/peg-solitaire/PegSolitaire.Web/PegSolitaire.Web.csproj --configuration Release --output artifacts/peg-solitaire && node scripts/copy-peg-solitaire.js",
+    "build:peg-solitaire": "dotnet publish src/games/peg-solitaire/PegSolitaire.Web/PegSolitaire.Web.csproj --configuration Release --output artifacts/peg-solitaire && node scripts/copy-peg-solitaire.js",
     "build:same-game:wasm": "wasm-pack build src/games/same-game --target web --release --no-opt --out-dir pkg --out-name same_game",
     "build:same-game": "npm run build:same-game:wasm && vite build --config vite.same-game.config.js"
   },
