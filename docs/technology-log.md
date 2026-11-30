@@ -39,6 +39,7 @@
 | [卓球ゲーム](../src/games/pong/) | 意図的な技術試行 | Phaser 3.90.0。SceneのライフサイクルとArcade Physicsによる速度・衝突、Scene入力プラグインのキー・ポインター・タッチを使う。Viteでnpm依存を含む静的ファイルへバンドルし、Phaser本体はgzipで配布してブラウザーのDecompressionStreamで起動する。 | 毎フレームの更新と物理衝突をSceneへ任せ、得点・勝敗・CPU速度制限はNode.jsでテストできるJavaScript関数に分ける。静的ホストでサーバー設定に頼らず圧縮データを展開し、MITライセンスと依存ライブラリの表示を出力へ含める。 | [#74](https://github.com/hayashihiroki-paya/static-minigame/issues/74) |
 | [四目並べ](../src/games/connect-four/) | 意図的な技術試行 | Vue 3 Composition API。単一ファイルコンポーネント、`ref`と`computed`によるリアクティブ状態、ディレクティブを使う。ViteのVueプラグインで静的ファイルへビルドする。 | ReactやSvelteと比べ、テンプレートとリアクティブ状態を一つのVueコンポーネントで扱う方法を試した。ルールをJavaScript関数として分けることで、盤面更新と4方向の勝利判定をNode.jsから確認できる。 | [#76](https://github.com/hayashihiroki-paya/static-minigame/issues/76) |
 
+| [ペグ・ソリティア](../src/games/peg-solitaire/) | 意図的な技術試行 | C#と.NET 10のスタンドアロンBlazor WebAssembly。画面はRazorコンポーネントで表示し、ゲームルールを独立したC#クラスライブラリに分ける。テストにはxUnitを使う。 | 7×7配列と盤面位置の計算、合法手の検証、盤面の不変コピー、Blazorのイベントと状態更新を学ぶ。ブラウザー内で動く.NETアプリを静的ファイルとして公開し、相対ベースパスを使う。 | [#79](https://github.com/hayashihiroki-paya/static-minigame/issues/79) |
 ## 今後の更新方法
 
 - 新しいゲームの実装PRでは、この表にゲーム、主に試した技術・手法、学んだこと、関連Issueを追記します。
@@ -46,4 +47,3 @@
 - 主な試行はゲームごとにひとつを目安にし、複数を組み合わせる場合は理由も残します。
 - 実装後に分かった制約や次のゲームで活かせる点があれば、学習・結果の欄を具体的に更新します。
 - 既存ゲームの技術移行は、新しいゲームの履歴と混ぜず、別Issue・PRで記録します。
-| [ペグ・ソリティア](../src/games/peg-solitaire/) | 意図的な技術試行 | C#と.NET 10のスタンドアロンBlazor WebAssembly。画面はRazorコンポーネントで表示し、ゲームルールを独立したC#クラスライブラリに分ける。テストにはxUnitを使う。 | 7×7配列と盤面位置の計算、合法手の検証、盤面の不変コピー、Blazorのイベントと状態更新を学ぶ。ブラウザー内で動く.NETアプリを静的ファイルとして公開し、相対ベースパスを使う。 | [#79](https://github.com/hayashihiroki-paya/static-minigame/issues/79) |
