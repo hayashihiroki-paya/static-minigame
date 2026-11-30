@@ -1,4 +1,4 @@
-name: Quality
+name: 品質チェック
 
 on:
   push:
@@ -13,11 +13,12 @@ permissions:
 
 jobs:
   quality:
+    name: 品質チェック
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Node.js
+      - name: Node.jsを設定
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -32,13 +33,13 @@ jobs:
           targets: wasm32-unknown-unknown
       - name: wasm-packをインストール
         run: cargo install wasm-pack --version 0.13.1 --locked
-      - name: Install dependencies
+      - name: npmの依存関係をインストール
         run: npm ci
       - name: さめがめのRustルールをテスト
         run: cargo test --manifest-path src/games/same-game/Cargo.toml --locked
       - name: ペグ・ソリティアのC#ルールをテスト
         run: dotnet test tests/PegSolitaire.Tests/PegSolitaire.Tests.csproj --configuration Release
-      - name: Run quality checks
+      - name: 品質チェックを実行
         run: npm run check
       - name: ライツアウトの静的ファイルをビルド
         run: npm run build
