@@ -1,4 +1,4 @@
-name: 品質チェック
+name: Quality
 
 on:
   push:
@@ -13,7 +13,6 @@ permissions:
 
 jobs:
   quality:
-    name: 品質チェック
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
