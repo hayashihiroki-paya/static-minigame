@@ -24,4 +24,8 @@ dist/games/connect-four/*
 dist/games/peg-solitaire/*
 !dist/games/peg-solitaire/**
 /artifacts/
+!dist/games/peg-solitaire/
+dist/games/peg-solitaire/*
+!dist/games/peg-solitaire/**
+/artifacts/
 .DS_Store
