@@ -1,0 +1,187 @@
+@using PegSolitaire.Core
+
+@{
+    // 盤面状態から現在の対局状態を導き、描画中に何度も計算しないよう一度だけ求めます。
+    var gameStatus = PegSolitaireRules.GetStatus(_board);
+}
+
+<main class="page-shell">
+    <header class="page-header">
+        <!-- 相対リンクにして、GitHub Pagesのリポジトリ配下でも一覧へ戻れるようにします。 -->
+        <a class="back-link" href="../../../index.html">← ゲーム一覧へ戻る</a>
+        <p class="eyebrow">静的ミニゲーム</p>
+        <h1>ペグ・ソリティア</h1>
+        <p class="lead">ペグを飛び越えて取り除き、中央にひとつだけ残そう。</p>
+    </header>
+
+    <section class="game-card" aria-labelledby="rules-title">
+        <h2 id="rules-title">遊び方</h2>
+        <p class="instructions">
+            ペグを選び、上下左右の隣にあるペグを飛び越えた先の穴を選びます。
+            飛び越えたペグが取り除かれます。中央にひとつだけ残せたらクリアです。
+        </p>
+
+        <!-- statusは選択や移動、勝敗の変化を読み上げソフトへ伝えます。 -->
+        <p id="game-status" class="status-message" role="status" aria-live="polite">
+            @_message
+        </p>
+
+        <div class="board-wrap">
+            <div class="board" role="grid" aria-label="ペグ・ソリティア盤面" aria-describedby="game-status">
+                @for (var row = 0; row < PegSolitaireRules.BoardSize; row++)
+                {
+                    <div class="board-row" role="row">
+                        @for (var column = 0; column < PegSolitaireRules.BoardSize; column++)
+                        {
+                            var cellIndex = (row * PegSolitaireRules.BoardSize) + column;
+                            if (PegSolitaireRules.IsPlayableCell(cellIndex))
+                            {
+                                <div class="board-cell" role="gridcell">
+                                    <button
+                                        class="@GetCellClass(cellIndex)"
+                                        type="button"
+                                        aria-label="@GetCellLabel(cellIndex)"
+                                        aria-pressed="@(_selectedCell == cellIndex)"
+                                        disabled="@(gameStatus != GameStatus.Playing)"
+                                        @onclick="() => HandleCellClick(cellIndex)">
+                                        <span class="peg" aria-hidden="true"></span>
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <!-- 十字盤面の四隅は遊べる穴ではなく、読み上げ対象からも外します。 -->
+                                <div class="board-cell board-cell--void" role="presentation" aria-hidden="true"></div>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="legend" aria-label="盤面の見方">
+            <span><span class="legend-peg" aria-hidden="true"></span> ペグ</span>
+            <span><span class="legend-hole" aria-hidden="true"></span> 空き穴</span>
+            <span><span class="legend-selection" aria-hidden="true"></span> 選択中</span>
+        </div>
+
+        <div class="actions">
+            <button class="restart-button" type="button" @onclick="RestartGame">
+                最初からやり直す
+            </button>
+        </div>
+    </section>
+</main>
+
+@code {
+    // bool配列のtrueはペグ、falseは空き穴です。穴のない四隅もfalseで保持し、
+    // 7×7の座標を一次元配列へそのまま対応させることで位置計算を簡単にします。
+    private bool[] _board = PegSolitaireRules.CreateInitialBoard();
+    private int? _selectedCell;
+    private string _message = "ペグは32個です。移動させるペグを選んでください。";
+
+    /// <summary>マスを選んだときに、選択・移動・結果を順番に処理します。</summary>
+    private void HandleCellClick(int cellIndex)
+    {
+        var status = PegSolitaireRules.GetStatus(_board);
+        if (status != GameStatus.Playing)
+        {
+            return;
+        }
+
+        if (_selectedCell is null)
+        {
+            SelectPeg(cellIndex);
+            return;
+        }
+
+        if (_selectedCell == cellIndex)
+        {
+            // 同じペグをもう一度押すと選択を取り消せます。
+            _selectedCell = null;
+            _message = "選択を取り消しました。移動させるペグを選んでください。";
+            return;
+        }
+
+        if (_board[cellIndex])
+        {
+            // 別のペグを選んだ場合は、移動元をそのペグへ切り替えます。
+            SelectPeg(cellIndex);
+            return;
+        }
+
+        if (PegSolitaireRules.TryMove(_board, _selectedCell.Value, cellIndex, out var nextBoard))
+        {
+            _board = nextBoard;
+            _selectedCell = null;
+            UpdateMessageAfterMove();
+            return;
+        }
+
+        // 不正な移動ではルール関数が盤面を変えません。選択は保ち、次の移動先を選べます。
+        _message = "そこへは移動できません。選択中のペグを飛び越えられる空き穴を選んでください。";
+    }
+
+    /// <summary>空き穴は移動元にできないため、案内だけを更新します。</summary>
+    private void SelectPeg(int cellIndex)
+    {
+        if (!_board[cellIndex])
+        {
+            _selectedCell = null;
+            _message = "ペグのある穴を選んでください。";
+            return;
+        }
+
+        _selectedCell = cellIndex;
+        var row = (cellIndex / PegSolitaireRules.BoardSize) + 1;
+        var column = (cellIndex % PegSolitaireRules.BoardSize) + 1;
+        _message = $"{row}行{column}列のペグを選びました。飛び越えた先の空き穴を選んでください。";
+    }
+
+    /// <summary>新しい盤面を作り、選択と案内文も初期状態へ戻します。</summary>
+    private void RestartGame()
+    {
+        _board = PegSolitaireRules.CreateInitialBoard();
+        _selectedCell = null;
+        _message = "新しい盤面です。移動させるペグを選んでください。";
+    }
+
+    /// <summary>移動後の盤面から勝利・手詰まり・続行中の案内を選びます。</summary>
+    private void UpdateMessageAfterMove()
+    {
+        var status = PegSolitaireRules.GetStatus(_board);
+        _message = status switch
+        {
+            GameStatus.Won => "クリア！中央にペグが1個残りました。",
+            GameStatus.Stuck => "動かせるペグがありません。中央に1個残せず、ゲーム終了です。",
+            _ => $"ペグは残り{PegSolitaireRules.CountPegs(_board)}個です。次のペグを選んでください。",
+        };
+    }
+
+    /// <summary>読み上げるセル名に行・列、ペグの有無、選択状態を含めます。</summary>
+    private string GetCellLabel(int cellIndex)
+    {
+        var row = (cellIndex / PegSolitaireRules.BoardSize) + 1;
+        var column = (cellIndex % PegSolitaireRules.BoardSize) + 1;
+        var occupant = _board[cellIndex] ? "ペグ" : "空き穴";
+        var selected = _selectedCell == cellIndex ? "、選択中" : string.Empty;
+        return $"{row}行{column}列、{occupant}{selected}";
+    }
+
+    /// <summary>見た目の状態をCSSへ伝え、占有・選択を色と輪郭でも区別します。</summary>
+    private string GetCellClass(int cellIndex)
+    {
+        var classes = "hole";
+        if (_board[cellIndex])
+        {
+            classes += " hole--occupied";
+        }
+
+        if (_selectedCell == cellIndex)
+        {
+            classes += " hole--selected";
+        }
+
+        return classes;
+    }
+}

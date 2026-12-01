@@ -17,22 +17,28 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Node.js
+      - name: Node.jsを設定
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: .NET 10 SDKを設定
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
       - name: RustとWebAssemblyターゲットを設定
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
       - name: wasm-packをインストール
         run: cargo install wasm-pack --version 0.13.1 --locked
-      - name: Install dependencies
+      - name: npmの依存関係をインストール
         run: npm ci
       - name: さめがめのRustルールをテスト
         run: cargo test --manifest-path src/games/same-game/Cargo.toml --locked
-      - name: Run quality checks
+      - name: ペグ・ソリティアのC#ルールをテスト
+        run: dotnet test tests/PegSolitaire.Tests/PegSolitaire.Tests.csproj --configuration Release
+      - name: 品質チェックを実行
         run: npm run check
       - name: ライツアウトの静的ファイルをビルド
         run: npm run build
@@ -44,5 +50,7 @@ jobs:
         run: npm run build:pong
       - name: Vue版四目並べの静的ファイルをビルド
         run: npm run build:connect-four
+      - name: ペグ・ソリティアの静的ファイルをビルド
+        run: npm run build:peg-solitaire
       - name: さめがめのWASM静的ファイルをビルド
         run: npm run build:same-game
