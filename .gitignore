@@ -23,5 +23,10 @@ dist/games/connect-four/*
 !dist/games/peg-solitaire/
 dist/games/peg-solitaire/*
 !dist/games/peg-solitaire/**
+!dist/games/blackjack/
+dist/games/blackjack/*
+!dist/games/blackjack/**
 /artifacts/
+**/bin/
+**/obj/
 .DS_Store

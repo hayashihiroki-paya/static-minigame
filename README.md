@@ -6,7 +6,7 @@
 
 - Node.js 24
 - npm
-- .NET 10 SDK（ペグ・ソリティアのテスト・ビルド用）
+- .NET 10 SDK（C#ゲームのテスト・ビルド用）
 
 品質チェックに必要な環境を整えます。
 
@@ -25,7 +25,12 @@ C#/.NETのペグ・ソリティアをテスト・静的ビルドする場合は�
     dotnet test tests/PegSolitaire.Tests/PegSolitaire.Tests.csproj
     npm run build:peg-solitaire
 
-生成物は `dist/games/lights-out/`、`dist/games/snake/`、`dist/games/peg-solitaire/` に置き、ホーム画面から静的ファイルとして開きます。
+C#/.NETとbUnitのブラックジャックは、ゲームルールのテストとBlazorコンポーネントのテストを分けて実行できます。
+
+    dotnet test tests/Blackjack.Tests/Blackjack.Tests.csproj
+    npm run build:blackjack
+
+生成物は `dist/games/lights-out/`、`dist/games/snake/`、`dist/games/peg-solitaire/`、`dist/games/blackjack/` に置き、ホーム画面から静的ファイルとして開きます。bUnit 2.15.2はMITライセンスのBlazorコンポーネントテストライブラリで、ブラックジャックのテストプロジェクトだけが参照します。
 
 ブラウザーでの確認は、リポジトリのルートでローカルHTTPサーバーを起動します。
 
@@ -39,7 +44,7 @@ Pull Requestにする前に、次のコマンドを実行します。
 
     npm run check
 
-このコマンドはJavaScriptの構文、TypeScriptの型検査、Node.js組み込みの自動テストを確認します。Rustの既存テストは `cargo test --manifest-path src/games/same-game/Cargo.toml --locked`、ペグ・ソリティアのC#テストは `dotnet test tests/PegSolitaire.Tests/PegSolitaire.Tests.csproj` で実行し、GitHub Actionsでも確認します。静的ビルドは `npm run build`、`npm run build:snake`、`npm run build:peg-solitaire` で確認し、GitHub Actionsでも実行します。
+このコマンドはJavaScriptの構文、TypeScriptの型検査、Node.js組み込みの自動テストを確認します。Rustの既存テストは `cargo test --manifest-path src/games/same-game/Cargo.toml --locked`、C#ゲームのテストは `dotnet test tests/PegSolitaire.Tests/PegSolitaire.Tests.csproj` と `dotnet test tests/Blackjack.Tests/Blackjack.Tests.csproj` で実行し、GitHub Actionsでも確認します。静的ビルドは `npm run build`、`npm run build:snake`、`npm run build:peg-solitaire`、`npm run build:blackjack` で確認し、GitHub Actionsでも実行します。
 
 ## GitHubの初回設定
 

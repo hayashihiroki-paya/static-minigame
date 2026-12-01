@@ -40,6 +40,7 @@
 | [四目並べ](../src/games/connect-four/) | 意図的な技術試行 | Vue 3 Composition API。単一ファイルコンポーネント、`ref`と`computed`によるリアクティブ状態、ディレクティブを使う。ViteのVueプラグインで静的ファイルへビルドする。 | ReactやSvelteと比べ、テンプレートとリアクティブ状態を一つのVueコンポーネントで扱う方法を試した。ルールをJavaScript関数として分けることで、盤面更新と4方向の勝利判定をNode.jsから確認できる。 | [#76](https://github.com/hayashihiroki-paya/static-minigame/issues/76) |
 
 | [ペグ・ソリティア](../src/games/peg-solitaire/) | 意図的な技術試行 | C#と.NET 10のスタンドアロンBlazor WebAssembly。画面はRazorコンポーネントで表示し、ゲームルールを独立したC#クラスライブラリに分ける。テストにはxUnitを使う。 | 7×7配列と盤面位置の計算、合法手の検証、盤面の不変コピー、Blazorのイベントと状態更新を学ぶ。ブラウザー内で動く.NETアプリを静的ファイルとして公開し、相対ベースパスを使う。 | [#79](https://github.com/hayashihiroki-paya/static-minigame/issues/79) |
+| [ブラックジャック](../src/games/blackjack/) | 意図的な技術試行 | C#/.NET 10とスタンドアロンBlazor WebAssemblyに加え、bUnit 2.15.2でRazorコンポーネントの描画とイベントをテストする。bUnitはMITライセンスで、テスト専用依存として使う。 | xUnitで手札合計やAの扱い、勝敗といったルールを確認し、bUnitでは画面のカード表示、ボタン操作後の状態、操作可否を確認する。固定順の山札をDIで注入して、UIテストの初期条件を再現可能にする。 | [#83](https://github.com/hayashihiroki-paya/static-minigame/issues/83) |
 ## 今後の更新方法
 
 - 新しいゲームの実装PRでは、この表にゲーム、主に試した技術・手法、学んだこと、関連Issueを追記します。
