@@ -1,0 +1,138 @@
+@using Blackjack.Core
+@inject IDeckProvider DeckProvider
+
+<main class="page-shell">
+    <header class="page-header">
+        <!-- 相対リンクにして、GitHub Pagesのリポジトリ配下から一覧へ戻れるようにします。 -->
+        <a class="back-link" href="../../../index.html">← ゲーム一覧へ戻る</a>
+        <p class="eyebrow">静的ミニゲーム</p>
+        <h1>ブラックジャック</h1>
+        <p class="lead">21を超えないようにカードを引いて、ディーラーに勝とう。</p>
+    </header>
+
+    <section class="game-card" aria-labelledby="game-title">
+        <h2 id="game-title">遊び方</h2>
+        <p class="instructions">
+            「カードを引く」か「手札を確定」を選びます。ディーラーは17以上になるまでカードを引きます。
+            Aは11として数え、合計が21を超える場合は1として数えます。
+        </p>
+
+        <!-- 状態の変化と勝敗を読み上げソフトにも伝えます。 -->
+        <p class="status-message" role="status" aria-live="polite" data-testid="result">
+            @GetResultMessage()
+        </p>
+
+        <div class="table-layout">
+            <section class="hand-panel" aria-labelledby="dealer-title">
+                <div class="hand-heading">
+                    <h3 id="dealer-title">ディーラー</h3>
+                    <p data-testid="dealer-total">合計: @GetDealerTotalLabel()</p>
+                </div>
+                <ul class="hand" aria-label="ディーラーの手札" data-testid="dealer-hand">
+                    @for (var index = 0; index < _round.DealerHand.Count; index++)
+                    {
+                        var card = _round.DealerHand[index];
+                        if (_round.Result == BlackjackResult.InProgress && index == 1)
+                        {
+                            <!-- 2枚目だけ裏向きにして、対局中はディーラーの合計も伏せます。 -->
+                            <li class="playing-card playing-card--back" aria-label="ディーラーの裏向きのカード" data-testid="dealer-card">
+                                <span aria-hidden="true">?</span>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="@GetCardClass(card)" aria-label="@card.AccessibleName" data-testid="dealer-card">
+                                <span class="card-rank" aria-hidden="true">@card.RankLabel</span>
+                                <span class="card-suit" aria-hidden="true">@card.SuitSymbol</span>
+                            </li>
+                        }
+                    }
+                </ul>
+            </section>
+
+            <section class="hand-panel hand-panel--player" aria-labelledby="player-title">
+                <div class="hand-heading">
+                    <h3 id="player-title">あなた</h3>
+                    <p data-testid="player-total">合計: @BlackjackRules.CalculateHandValue(_round.PlayerHand)</p>
+                </div>
+                <ul class="hand" aria-label="あなたの手札" data-testid="player-hand">
+                    @foreach (var card in _round.PlayerHand)
+                    {
+                        <li class="@GetCardClass(card)" aria-label="@card.AccessibleName" data-testid="player-card">
+                            <span class="card-rank" aria-hidden="true">@card.RankLabel</span>
+                            <span class="card-suit" aria-hidden="true">@card.SuitSymbol</span>
+                        </li>
+                    }
+                </ul>
+            </section>
+        </div>
+
+        <div class="actions" aria-label="ゲーム操作">
+            <button class="action-button action-button--draw" type="button" data-testid="hit" @onclick="Hit"
+                    disabled="@(_round.Result != BlackjackResult.InProgress)">
+                カードを引く
+            </button>
+            <button class="action-button action-button--stand" type="button" data-testid="stand" @onclick="Stand"
+                    disabled="@(_round.Result != BlackjackResult.InProgress)">
+                手札を確定
+            </button>
+            <button class="action-button action-button--restart" type="button" data-testid="restart" @onclick="RestartRound">
+                もう一度遊ぶ
+            </button>
+        </div>
+    </section>
+</main>
+
+@code {
+    private BlackjackRoundState _round = default!;
+
+    /// <summary>依存注入された山札から新しい対局を始めます。</summary>
+    protected override void OnInitialized()
+    {
+        RestartRound();
+    }
+
+    /// <summary>状態遷移はルール層へ渡し、コンポーネントでは表示状態だけを保持します。</summary>
+    private void Hit()
+    {
+        _round = BlackjackRules.Hit(_round);
+    }
+
+    private void Stand()
+    {
+        _round = BlackjackRules.Stand(_round);
+    }
+
+    private void RestartRound()
+    {
+        _round = BlackjackRules.StartRound(DeckProvider.CreateShuffledDeck());
+    }
+
+    private string GetDealerTotalLabel()
+    {
+        return _round.Result == BlackjackResult.InProgress
+            ? "不明"
+            : BlackjackRules.CalculateHandValue(_round.DealerHand).ToString();
+    }
+
+    private string GetResultMessage()
+    {
+        return _round.Result switch
+        {
+            BlackjackResult.PlayerWon => "あなたの勝ちです。",
+            BlackjackResult.DealerWon => "ディーラーの勝ちです。",
+            BlackjackResult.Push => "同じ点数です。引き分けです。",
+            BlackjackResult.PlayerBust => "21を超えました。ディーラーの勝ちです。",
+            BlackjackResult.PlayerBlackjack => "ブラックジャック！あなたの勝ちです。",
+            BlackjackResult.DealerBlackjack => "ディーラーがブラックジャックです。",
+            BlackjackResult.BlackjackPush => "両者ブラックジャックです。引き分けです。",
+            _ => "カードを引くか、手札を確定してください。",
+        };
+    }
+
+    /// <summary>スートの色は補助情報とし、ランクと記号も一緒に表示します。</summary>
+    private static string GetCardClass(PlayingCard card)
+    {
+        return card.IsRed ? "playing-card playing-card--red" : "playing-card";
+    }
+}

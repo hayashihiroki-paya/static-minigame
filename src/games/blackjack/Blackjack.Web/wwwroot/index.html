@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- 相対パスにより、リポジトリ名を含む静的ホスト配下でもWASMを読み込めます。 -->
+    <base href="./" />
+    <meta name="description" content="21を超えないようにカードを引き、ディーラーと勝負するブラックジャックです。" />
+    <link rel="stylesheet" href="css/app.css" />
+    <title>ブラックジャック | static-minigame</title>
+  </head>
+  <body>
+    <div id="app">
+      <p class="loading-message">ゲームを読み込んでいます…</p>
+    </div>
+    <div id="blazor-error-ui" role="alert">
+      ゲームを読み込めませんでした。ページを再読み込みしてください。
+    </div>
+    <script src="_framework/blazor.webassembly.js"></script>
+  </body>
+</html>

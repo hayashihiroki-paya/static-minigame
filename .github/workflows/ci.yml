@@ -38,6 +38,8 @@ jobs:
         run: cargo test --manifest-path src/games/same-game/Cargo.toml --locked
       - name: ペグ・ソリティアのC#ルールをテスト
         run: dotnet test tests/PegSolitaire.Tests/PegSolitaire.Tests.csproj --configuration Release
+      - name: ブラックジャックのC#・Blazorテスト
+        run: dotnet test tests/Blackjack.Tests/Blackjack.Tests.csproj --configuration Release
       - name: 品質チェックを実行
         run: npm run check
       - name: ライツアウトの静的ファイルをビルド
@@ -52,5 +54,7 @@ jobs:
         run: npm run build:connect-four
       - name: ペグ・ソリティアの静的ファイルをビルド
         run: npm run build:peg-solitaire
+      - name: ブラックジャックの静的ファイルをビルド
+        run: npm run build:blackjack
       - name: さめがめのWASM静的ファイルをビルド
         run: npm run build:same-game
