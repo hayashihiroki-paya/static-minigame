@@ -50,6 +50,12 @@ Pull Requestにする前に、次のコマンドを実行します。
 
 CIの成功をマージの必須条件にするには、GitHubの Settings → Branches で main のブランチ保護ルールを追加し、Pull Request経由の変更と Quality / quality の成功を必須にします。この設定がない場合、CIは結果を表示しますが、失敗した変更のマージを防ぎません。
 
+## GitHub Pagesへの公開
+
+`.github/workflows/ci.yml` はPull Requestではテストと全ゲームの静的ビルドを行い、mainへのpushでは成功後にGitHub Pagesへデプロイします。Pages用の成果物にはルートの `index.html`、ソースから直接配信する `src/`、ビルド済みゲームを含む `dist/` をまとめます。Rustと.NETの中間生成物は公開用ファイルに含めません。
+
+Pull Requestのビルドは本番Pagesを更新しません。生成物はActionsのPages artifactとして渡すため、`.NET`ゲームの公開用ファイルをGitへ直接コミットする必要はありません。初回の設定、またはデプロイ時に公開元の設定を求められた場合は、GitHubの Settings → Pages → Build and deployment → Source を「GitHub Actions」にします。
+
 ## 開発の約束
 
 - すべての作業はGitHub Issueで管理します。変更を始める前にIssueを作り、目的と完了条件を記載します。
