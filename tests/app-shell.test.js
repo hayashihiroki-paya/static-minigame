@@ -155,6 +155,19 @@ const packageManifest = JSON.parse(
   await readFile(new URL("../package.json", import.meta.url), "utf8"),
 );
 const ciWorkflow = await readFile(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+const freecellPage = await readFile(
+  new URL("../src/games/freecell/index.html", import.meta.url),
+  "utf8",
+);
+const freecellMain = await readFile(
+  new URL("../src/games/freecell/main.js", import.meta.url),
+  "utf8",
+);
+const freecellLogic = await readFile(
+  new URL("../src/games/freecell/logic.js", import.meta.url),
+  "utf8",
+);
+const technologyLog = await readFile(new URL("../docs/technology-log.md", import.meta.url), "utf8");
 
 test("home page declares Japanese as its language", () => {
   assert.match(page, /<html lang="ja">/);
@@ -580,4 +593,32 @@ test("もぐらたたきのReactビルドを静的に生成し、CIで確認す�
   assert.match(whackViteConfig, /@vitejs\/plugin-react/);
   assert.match(whackViteConfig, /dist\/games\/whack-a-mole/);
   assert.match(ciWorkflow, /npm run build:whack-a-mole/);
+});
+
+test("フリーセルはホーム画面から日本語の静的ゲームページを開ける", () => {
+  // 新しいリンクはソースを直接配信するため、Viteの出力先ではなくゲームのindex.htmlを指します。
+  assert.match(page, /href="\.\/src\/games\/freecell\/"/);
+  assert.match(page, /<h3>フリーセル<\/h3>/);
+  assert.match(freecellPage, /<html lang="ja">/);
+  assert.match(freecellPage, /<title>フリーセル \| ミニゲーム集<\/title>/);
+  assert.match(freecellPage, /<freecell-game><\/freecell-game>/);
+  assert.match(freecellPage, /<script type="module" src="\.\/main\.js"><\/script>/);
+  assert.doesNotMatch(freecellPage, /https?:\/\//);
+});
+
+test("フリーセルはCustom ElementとShadow DOMに画面をまとめる", () => {
+  // ゲーム要素の接続時に描画し、取り外し時にイベントリスナーを解除します。
+  assert.match(freecellMain, /customElements\.define\("freecell-game"/);
+  assert.match(freecellMain, /attachShadow\(\{ mode: "open" \}\)/);
+  assert.match(freecellMain, /connectedCallback\(\)/);
+  assert.match(freecellMain, /disconnectedCallback\(\)/);
+  assert.match(freecellMain, /aria-live="polite"/);
+  assert.match(freecellMain, /data-action="restart"/);
+  assert.match(freecellMain, /activeElement\?\.dataset\.focusKey/);
+  assert.match(freecellMain, /focus\(\{ preventScroll: true \}\)/);
+  assert.match(freecellMain, /touch-action: manipulation/);
+  assert.doesNotMatch(freecellMain, /from ["']https?:\/\//);
+  assert.match(freecellLogic, /export function moveCards/);
+  assert.match(freecellLogic, /export function getSequenceCapacity/);
+  assert.match(technologyLog, /\[フリーセル\].*Web Components.*Shadow DOM/);
 });
