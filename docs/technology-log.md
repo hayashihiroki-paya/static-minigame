@@ -41,6 +41,7 @@
 
 | [ペグ・ソリティア](../src/games/peg-solitaire/) | 意図的な技術試行 | C#と.NET 10のスタンドアロンBlazor WebAssembly。画面はRazorコンポーネントで表示し、ゲームルールを独立したC#クラスライブラリに分ける。テストにはxUnitを使う。 | 7×7配列と盤面位置の計算、合法手の検証、盤面の不変コピー、Blazorのイベントと状態更新を学ぶ。ブラウザー内で動く.NETアプリを静的ファイルとして公開し、相対ベースパスを使う。 | [#79](https://github.com/hayashihiroki-paya/static-minigame/issues/79) |
 | [ブラックジャック](../src/games/blackjack/) | 意図的な技術試行 | C#/.NET 10とスタンドアロンBlazor WebAssemblyに加え、bUnit 2.15.2でRazorコンポーネントの描画とイベントをテストする。bUnitはMITライセンスで、テスト専用依存として使う。 | xUnitで手札合計やAの扱い、勝敗といったルールを確認し、bUnitでは画面のカード表示、ボタン操作後の状態、操作可否を確認する。固定順の山札をDIで注入して、UIテストの初期条件を再現可能にする。 | [#83](https://github.com/hayashihiroki-paya/static-minigame/issues/83) |
+| [フリーセル](../src/games/freecell/) | 意図的な技術試行 | ブラウザー標準のWeb Components。Custom ElementとShadow DOMでゲームUI・スタイルを囲み、HTML/CSS/JavaScriptの静的配信で動かす。 | 外部UIランタイムなしでコンポーネントの初期化・破棄とスタイル分離を試す。カードの状態とルールをUIから独立させ、空きセル・空列の数から複数枚移動の上限を判定する。 | [#89](https://github.com/hayashihiroki-paya/static-minigame/issues/89) |
 ## 今後の更新方法
 
 - 新しいゲームの実装PRでは、この表にゲーム、主に試した技術・手法、学んだこと、関連Issueを追記します。
