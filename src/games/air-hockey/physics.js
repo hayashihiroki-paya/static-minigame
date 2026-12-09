@@ -36,7 +36,6 @@ function createPaddle(label, home) {
 
 function createWalls() {
   const options = { isStatic: true, restitution: 0.92, friction: 0.04 };
-  const goalOpening = GOAL_BOTTOM - GOAL_TOP;
   const upperWallHeight = GOAL_TOP;
   const lowerWallHeight = TABLE_HEIGHT - GOAL_BOTTOM;
 
