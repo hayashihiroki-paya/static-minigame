@@ -16,6 +16,7 @@
     "build:snake": "vite build --config vite.snake.config.js",
     "build:whack-a-mole": "vite build --config vite.whack-a-mole.config.js",
     "build:pong": "vite build --config vite.pong.config.js && node scripts/compress-pong.js",
+    "build:air-hockey": "vite build --config vite.air-hockey.config.js",
     "build:connect-four": "vite build --config vite.connect-four.config.js",
     "build:peg-solitaire": "dotnet publish src/games/peg-solitaire/PegSolitaire.Web/PegSolitaire.Web.csproj --configuration Release --output artifacts/peg-solitaire && node scripts/copy-peg-solitaire.js",
     "build:blackjack": "dotnet publish src/games/blackjack/Blackjack.Web/Blackjack.Web.csproj --configuration Release --output artifacts/blackjack && node scripts/copy-blackjack.js",
@@ -31,6 +32,7 @@
     "vite": "^8.3.8"
   },
   "dependencies": {
+    "matter-js": "0.20.0",
     "phaser": "3.90.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
