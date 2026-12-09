@@ -1,0 +1,163 @@
+.air-hockey-header {
+  margin: 0 auto 1.25rem;
+  text-align: center;
+}
+
+.air-hockey-page .back-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: #3649a5;
+  font-weight: 700;
+}
+
+.air-hockey-card {
+  width: min(100%, 58rem);
+  margin: 0 auto;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  border: 1px solid #dbe7e2;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: 0 1rem 2.4rem rgba(23, 48, 43, 0.1);
+}
+
+.air-hockey-scoreboard {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: min(100%, 19rem);
+  margin: 0 auto 1rem;
+  text-align: center;
+}
+
+.score {
+  display: grid;
+  gap: 0.1rem;
+  color: #465b58;
+  font-weight: 700;
+}
+
+.score output {
+  color: #132e33;
+  font-size: clamp(2rem, 8vw, 3rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.score--player output {
+  color: #087a68;
+}
+
+.score--cpu output {
+  color: #b44357;
+}
+
+.score-divider {
+  margin: 0 1rem;
+  color: #758782;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.air-hockey-canvas-wrap {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid #123f40;
+  border-radius: 0.9rem;
+  background: #071d28;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+#air-hockey-table {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: crosshair;
+  outline-offset: 3px;
+}
+
+.result-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.9rem;
+  padding: 1rem;
+  background: rgba(3, 24, 30, 0.82);
+  color: #fff;
+  text-align: center;
+}
+
+.result-overlay[hidden] {
+  display: none;
+}
+
+.result-message {
+  margin: 0;
+  font-size: clamp(1.3rem, 4vw, 2rem);
+  font-weight: 800;
+}
+
+.air-hockey-help,
+.match-status {
+  color: #405952;
+  line-height: 1.6;
+}
+
+.air-hockey-help {
+  margin: 0.8rem 0 0.35rem;
+}
+
+.match-status {
+  min-height: 1.7em;
+  margin: 0.35rem 0 0.85rem;
+  font-weight: 700;
+}
+
+.air-hockey-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1rem;
+}
+
+.air-hockey-card button {
+  min-height: 2.8rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #0d594d;
+  border-radius: 0.6rem;
+  background: #155f52;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.air-hockey-card button:hover {
+  background: #0e4d43;
+}
+
+.air-hockey-card a {
+  color: #3649a5;
+  font-weight: 700;
+}
+
+@media (max-width: 38rem) {
+  .air-hockey-card {
+    padding: 0.7rem;
+    border-radius: 0.85rem;
+  }
+
+  .air-hockey-canvas-wrap {
+    border-width: 2px;
+    border-radius: 0.55rem;
+  }
+
+  .air-hockey-help,
+  .match-status {
+    font-size: 0.93rem;
+  }
+}

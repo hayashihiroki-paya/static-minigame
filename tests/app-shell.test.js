@@ -167,6 +167,26 @@ const freecellLogic = await readFile(
   new URL("../src/games/freecell/logic.js", import.meta.url),
   "utf8",
 );
+const airHockeyPage = await readFile(
+  new URL("../src/games/air-hockey/index.html", import.meta.url),
+  "utf8",
+);
+const airHockeyMain = await readFile(
+  new URL("../src/games/air-hockey/main.js", import.meta.url),
+  "utf8",
+);
+const airHockeyPhysics = await readFile(
+  new URL("../src/games/air-hockey/physics.js", import.meta.url),
+  "utf8",
+);
+const airHockeyViteConfig = await readFile(
+  new URL("../vite.air-hockey.config.js", import.meta.url),
+  "utf8",
+);
+const airHockeyLicense = await readFile(
+  new URL("../src/games/air-hockey/public/THIRD-PARTY-LICENSES.txt", import.meta.url),
+  "utf8",
+);
 const technologyLog = await readFile(new URL("../docs/technology-log.md", import.meta.url), "utf8");
 
 test("home page declares Japanese as its language", () => {
@@ -621,4 +641,37 @@ test("フリーセルはCustom ElementとShadow DOMに画面をまとめる", ()
   assert.match(freecellLogic, /export function moveCards/);
   assert.match(freecellLogic, /export function getSequenceCapacity/);
   assert.match(technologyLog, /\[フリーセル\].*Web Components.*Shadow DOM/);
+});
+
+test("エアホッケーは一覧から独立した静的ビルドを開く", () => {
+  // Matter.jsはトップのHTMLに追加せず、ゲーム専用のVite出力だけへ含めます。
+  assert.match(page, /href="\.\/dist\/games\/air-hockey\/"/);
+  assert.match(page, /<h3>エアホッケー<\/h3>/);
+  assert.match(airHockeyPage, /<html lang="ja">/);
+  assert.match(airHockeyPage, /<title>エアホッケー \| ミニゲーム集<\/title>/);
+  assert.match(airHockeyPage, /id="air-hockey-table"[^>]*tabindex="0"/);
+  assert.match(airHockeyPage, /src="\.\/main\.js"/);
+  assert.match(airHockeyPage, /THIRD-PARTY-LICENSES\.txt/);
+  assert.doesNotMatch(airHockeyPage, /https?:\/\//);
+  assert.match(airHockeyViteConfig, /dist\/games\/air-hockey/);
+  assert.equal(
+    packageManifest.scripts["build:air-hockey"],
+    "vite build --config vite.air-hockey.config.js",
+  );
+  assert.match(ciWorkflow, /npm run build:air-hockey/);
+  assert.match(ciWorkflow, /dist\/games\/air-hockey\/THIRD-PARTY-LICENSES\.txt/);
+});
+
+test("Matter.jsの読み込みと物理処理はエアホッケー専用のモジュールに閉じる", () => {
+  // 一覧ページはゲームへのリンクだけを持ち、物理ライブラリを初回ロードしません。
+  assert.doesNotMatch(page, /matter-js/);
+  assert.match(airHockeyPhysics, /from "matter-js"/);
+  assert.match(airHockeyPhysics, /Engine\.update/);
+  assert.match(airHockeyMain, /requestAnimationFrame/);
+  assert.match(airHockeyMain, /pointerdown/);
+  assert.match(airHockeyMain, /ArrowLeft/);
+  assert.match(airHockeyLicense, /Matter\.js 0\.20\.0/);
+  assert.match(airHockeyLicense, /Copyright \(c\) Liam Brummitt and contributors/);
+  assert.equal(packageManifest.dependencies["matter-js"], "0.20.0");
+  assert.match(technologyLog, /\[エアホッケー\].*Matter\.js 0\.20\.0/);
 });
