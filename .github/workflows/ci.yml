@@ -73,6 +73,8 @@ jobs:
         run: npm run build:battleship
       - name: Go WebAssembly落ち物パズルを静的ビルド
         run: npm run build:falling-blocks
+      - name: 落ち物パズルのブラウザー確認と計測
+        run: node scripts/check-falling-blocks-browser.js
       - name: さめがめのWASM静的ファイルをビルド
         run: npm run build:same-game
       # mainへのpushだけ公開用のサイト一式を組み立て、PRの内容は本番公開しません。

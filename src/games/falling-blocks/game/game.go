@@ -53,8 +53,9 @@ type Snapshot struct {
 
 // PieceSnapshotは絶対座標のマスを持ち、JavaScript側で回転表を重複実装せずに済みます。
 type PieceSnapshot struct {
-	Kind  int    `json:"kind"`
-	Cells []Cell `json:"cells"`
+	Kind     int    `json:"kind"`
+	Rotation int    `json:"rotation"`
+	Cells    []Cell `json:"cells"`
 }
 
 // pieceRotationsは7種類それぞれの4方向を明示した座標表です。
@@ -196,7 +197,11 @@ func (game *Game) State() Snapshot {
 		for _, offset := range pieceRotations[game.active.Kind][game.active.Rotation] {
 			cells = append(cells, Cell{X: game.active.X + offset.X, Y: game.active.Y + offset.Y})
 		}
-		state.Active = &PieceSnapshot{Kind: int(game.active.Kind), Cells: cells}
+		state.Active = &PieceSnapshot{
+			Kind:     int(game.active.Kind),
+			Rotation: game.active.Rotation,
+			Cells:    cells,
+		}
 	}
 	return state
 }

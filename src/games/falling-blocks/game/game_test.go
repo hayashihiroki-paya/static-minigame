@@ -106,6 +106,22 @@ func TestRotationRejectsOccupiedDestination(t *testing.T) {
 	}
 }
 
+// TestRotationCyclesThroughFourOrientationsは時計回りの回転が4回で
+// 元の向きへ戻ることを確認し、操作の状態遷移を検証します。
+func TestRotationCyclesThroughFourOrientations(t *testing.T) {
+	t.Parallel()
+	game := NewGame(4)
+	game.active = Piece{Kind: KindT, X: 3, Y: 0}
+	for expected := 1; expected <= 4; expected++ {
+		if !game.Rotate() {
+			t.Fatalf("rotation %d was rejected in an empty center area", expected)
+		}
+		if game.active.Rotation != expected%4 {
+			t.Fatalf("rotation = %d after turn %d; want %d", game.active.Rotation, expected, expected%4)
+		}
+	}
+}
+
 // TestGravityUsesElapsedMillisecondsは500msの直前と境界で落下時刻を確認します。
 func TestGravityUsesElapsedMilliseconds(t *testing.T) {
 	t.Parallel()
