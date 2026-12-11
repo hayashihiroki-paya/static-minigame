@@ -53,9 +53,9 @@
       <aside class="learning-note" aria-labelledby="learning-heading">
         <h2 id="learning-heading">今回の学習ポイント</h2>
         <ul>
-          <li>Goの盤面ルールを画面表示から分離し、同じ入力で同じ結果になるテストを作る。</li>
-          <li>Go公式コンパイラーが作るWebAssemblyと、ブラウザーのJavaScriptをつなぐ。</li>
-          <li>描画フレーム数ではなく経過時間から落下を進め、端末の更新速度に影響されにくくする。</li>
+          <li><code>game</code>パッケージに盤面ルールを分けると、シードと操作を固定して再現可能なGoテストを書けます。</li>
+          <li><code>syscall/js</code>でGo関数をJavaScriptへ公開し、保持した<code>js.Func</code>の呼び出しから盤面全体のJSONスナップショットを返します。画面側はGoの内部メモリーを直接変更しません。</li>
+          <li><code>requestAnimationFrame</code>の回数ではなく経過ミリ秒をGoへ渡して落下を進めます。フレームの小数ミリ秒も次回へ持ち越すので、描画速度が変わっても時間を少しずつ失いません。</li>
         </ul>
       </aside>
       <p class="license-link"><a href="./GO-LICENSE.txt">Goランタイムのライセンス</a></p>
