@@ -31,7 +31,12 @@ test("ホームの各ゲームリンクは見出しのゲーム名で区別で�
     const title = card.match(/<h3>([^<]+)<\/h3>/)?.[1];
     const name = card.match(/<a class="game-card__link"[^>]*aria-label="([^"]+)"/)?.[1];
     assert.ok(title);
-    assert.equal(name, title + "のゲームで遊ぶ");
+    // 見出し自体に「ゲーム」が含まれる場合、同じ意味の語を重ねない案内も認めます。
+    const expectedNames = [title + "のゲームで遊ぶ"];
+    if (title.endsWith("ゲーム")) {
+      expectedNames.push(title + "で遊ぶ");
+    }
+    assert.ok(expectedNames.includes(name));
     names.add(name);
   }
   assert.equal(names.size, cards.length);

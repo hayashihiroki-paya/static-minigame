@@ -2,7 +2,7 @@
 
 ゲームごとに使った技術や手法、実装を通して分かったことを記録します。どのゲームで何を試したかを確認し、次の実装で学びを続けるための一覧です。
 
-すべてのゲームのロジックテストにはNode.js組み込みのテストランナーを使います。表では共通の前提を重ねて書かず、ゲームごとの特徴的な技術・手法を記録します。
+ロジックの自動テストには実装言語に合ったテストランナーを使います。JavaScriptはNode.js組み込みのテストランナー、Rustはcargo test、C#はdotnet testを使います。表では共通の前提を重ねて書かず、ゲームごとの特徴的な技術・手法を記録します。
 
 ## これまでのゲーム
 
@@ -38,11 +38,24 @@
 | [マッチ3パズル](../src/games/match3/) | 意図的な技術試行 | 一次元配列の盤面を横・縦に走査して同時マッチを検出し、列の安定詰めと連鎖解決を行う。乱数関数を注入し、盤面生成と補充を再現可能にする。 | 色を消す前にマッチ集合を確定すると交差も同時に消せる。落下後に再走査して連鎖を見つけ、補充色が単独で新しいマッチを作らないことで処理を有限に保つ。 | [#72](https://github.com/hayashihiroki-paya/static-minigame/issues/72) |
 | [卓球ゲーム](../src/games/pong/) | 意図的な技術試行 | Phaser 3.90.0。SceneのライフサイクルとArcade Physicsによる速度・衝突、Scene入力プラグインのキー・ポインター・タッチを使う。Viteでnpm依存を含む静的ファイルへバンドルし、Phaser本体はgzipで配布してブラウザーのDecompressionStreamで起動する。 | 毎フレームの更新と物理衝突をSceneへ任せ、得点・勝敗・CPU速度制限はNode.jsでテストできるJavaScript関数に分ける。静的ホストでサーバー設定に頼らず圧縮データを展開し、MITライセンスと依存ライブラリの表示を出力へ含める。 | [#74](https://github.com/hayashihiroki-paya/static-minigame/issues/74) |
 | [四目並べ](../src/games/connect-four/) | 意図的な技術試行 | Vue 3 Composition API。単一ファイルコンポーネント、`ref`と`computed`によるリアクティブ状態、ディレクティブを使う。ViteのVueプラグインで静的ファイルへビルドする。 | ReactやSvelteと比べ、テンプレートとリアクティブ状態を一つのVueコンポーネントで扱う方法を試した。ルールをJavaScript関数として分けることで、盤面更新と4方向の勝利判定をNode.jsから確認できる。 | [#76](https://github.com/hayashihiroki-paya/static-minigame/issues/76) |
-
 | [ペグ・ソリティア](../src/games/peg-solitaire/) | 意図的な技術試行 | C#と.NET 10のスタンドアロンBlazor WebAssembly。画面はRazorコンポーネントで表示し、ゲームルールを独立したC#クラスライブラリに分ける。テストにはxUnitを使う。 | 7×7配列と盤面位置の計算、合法手の検証、盤面の不変コピー、Blazorのイベントと状態更新を学ぶ。ブラウザー内で動く.NETアプリを静的ファイルとして公開し、相対ベースパスを使う。 | [#79](https://github.com/hayashihiroki-paya/static-minigame/issues/79) |
 | [ブラックジャック](../src/games/blackjack/) | 意図的な技術試行 | C#/.NET 10とスタンドアロンBlazor WebAssemblyに加え、bUnit 2.15.2でRazorコンポーネントの描画とイベントをテストする。bUnitはMITライセンスで、テスト専用依存として使う。 | xUnitで手札合計やAの扱い、勝敗といったルールを確認し、bUnitでは画面のカード表示、ボタン操作後の状態、操作可否を確認する。固定順の山札をDIで注入して、UIテストの初期条件を再現可能にする。 | [#83](https://github.com/hayashihiroki-paya/static-minigame/issues/83) |
 | [フリーセル](../src/games/freecell/) | 意図的な技術試行 | ブラウザー標準のWeb Components。Custom ElementとShadow DOMでゲームUI・スタイルを囲み、HTML/CSS/JavaScriptの静的配信で動かす。 | 外部UIランタイムなしでコンポーネントの初期化・破棄とスタイル分離を試す。カードの状態とルールをUIから独立させ、空きセル・空列の数から複数枚移動の上限を判定する。 | [#89](https://github.com/hayashihiroki-paya/static-minigame/issues/89) |
 | [エアホッケー](../src/games/air-hockey/) | 意図的な技術試行 | Matter.js 0.20.0で剛体の衝突・反発を扱い、盤面はCanvas 2Dで描画する。Viteでゲーム単位の静的ファイルを作る。 | 自作物理・Phaserの物理機能と比べ、外部物理ライブラリに任せる範囲を試す。得点ルールと描画を分離し、Matter.jsをゲーム用バンドルに閉じ込めて初回表示への影響を抑える。 | [#91](https://github.com/hayashihiroki-paya/static-minigame/issues/91) |
+| [海戦ゲーム](../src/games/battleship/) | 意図的な技術試行 | .NET 10のWebAssembly Browser App。Blazorを使わず、JavaScriptの`dotnet.js`からC#の`[JSExport]`メソッドを呼び、JSONスナップショットで画面状態を受け渡す。C#ルールをxUnitでテストし、静的配信には`dotnet publish`を使う。 | BlazorではRazorコンポーネントが担当する画面描画を、この方式では既存のHTML・CSS・JavaScriptに任せる。C#との境界を少ない呼び出しにし、1回の操作で盤面全体をJSONとして渡す。計測値と制約は下記に記録する。 | [#93](https://github.com/hayashihiroki-paya/static-minigame/issues/93) |
+
+### 海戦ゲームでの計測結果
+
+計測には.NET SDK 10.0.405、Chromium 156のヘッドレス実行、幅320px・高さ800pxのビューポート、キャッシュを使わないローカルPython HTTPサーバーを使用しました。HTTP圧縮は有効にしていません。
+
+- ホーム画面の初期転送量は24,788 bytesでした（HTMLのナビゲーション応答19,350 bytes、その他の初期リソース5,438 bytes。各応答のヘッダーを含む）。`.NET`の`_framework`ファイル要求は0件でした。
+- ホームからゲームを開いた後の転送量は4,768,429 bytesでした（ゲームHTMLのナビゲーション応答3,657 bytes、その他のリソース4,764,772 bytes。各応答のヘッダーを含む）。`.NET`ランタイムを含む`_framework`への要求は14件でした。
+- ホームカードをクリックしてから、対局中の案内と両方の100マスが表示され操作可能になるまで804msでした。これはローカルの同一環境で一度計測した値で、公開環境の通信時間を表すものではありません。
+- 発行ディレクトリ全体は8,124,868 bytes、51ファイルでした。この合計には未圧縮ファイルに加えて`.br`と`.gz`の圧縮済みファイルも含まれます。ローカルHTTPサーバーはそれらの圧縮済みファイルを配信していないため、転送量は未圧縮で測っています。
+- ローカルの発行環境には`wasm-tools`ワークロードを導入できず、`dotnet publish`は最適化なしの警告を出しました。CIではワークロードを導入します。そのため、記載したサイズ・時間は最適化済みCI成果物の測定ではなく、今回のローカル静的ビルドの基準値です。
+
+この方式は、ホーム画面を軽く保ちながらC#でルールを実行できる一方、.NETランタイムはゲームを開いた時点で初回ダウンロードされます。HTML・CSS・JavaScript側でフォーカス移動や読み上げ、描画も実装する必要があり、C#のUIコンポーネントを使うBlazorより表示層の責務がJavaScript側に残ります。
+
 ## 今後の更新方法
 
 - 新しいゲームの実装PRでは、この表にゲーム、主に試した技術・手法、学んだこと、関連Issueを追記します。

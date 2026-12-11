@@ -8,6 +8,10 @@
 - npm
 - .NET 10 SDK（C#ゲームのテスト・ビルド用）
 
+海戦ゲームのWebAssembly発行を最適化する.NETツールを一度だけ導入します。
+
+    dotnet workload install wasm-tools
+
 品質チェックに必要な環境を整えます。
 
     npm ci
@@ -30,7 +34,12 @@ C#/.NETとbUnitのブラックジャックは、ゲームルールのテスト�
     dotnet test tests/Blackjack.Tests/Blackjack.Tests.csproj
     npm run build:blackjack
 
-生成物は `dist/games/lights-out/`、`dist/games/snake/`、`dist/games/peg-solitaire/`、`dist/games/blackjack/` に置き、ホーム画面から静的ファイルとして開きます。bUnit 2.15.2はMITライセンスのBlazorコンポーネントテストライブラリで、ブラックジャックのテストプロジェクトだけが参照します。
+C#/.NET WebAssembly Browser Appを使う海戦ゲームは、Blazorコンポーネントを使わず、JavaScriptからC#のゲームロジックを呼び出します。
+
+    dotnet test tests/Battleship.Tests/Battleship.Tests.csproj
+    npm run build:battleship
+
+生成物は `dist/games/lights-out/`、`dist/games/snake/`、`dist/games/peg-solitaire/`、`dist/games/blackjack/`、`dist/games/battleship/` に置き、ホーム画面から静的ファイルとして開きます。海戦ゲームはゲームページに入った時にだけ.NET WebAssemblyランタイムを読み込みます。bUnit 2.15.2はMITライセンスのBlazorコンポーネントテストライブラリで、ブラックジャックのテストプロジェクトだけが参照します。
 
 ブラウザーでの確認は、リポジトリのルートでローカルHTTPサーバーを起動します。
 
@@ -44,7 +53,7 @@ Pull Requestにする前に、次のコマンドを実行します。
 
     npm run check
 
-このコマンドはJavaScriptの構文、TypeScriptの型検査、Node.js組み込みの自動テストを確認します。Rustの既存テストは `cargo test --manifest-path src/games/same-game/Cargo.toml --locked`、C#ゲームのテストは `dotnet test tests/PegSolitaire.Tests/PegSolitaire.Tests.csproj` と `dotnet test tests/Blackjack.Tests/Blackjack.Tests.csproj` で実行し、GitHub Actionsでも確認します。静的ビルドは `npm run build`、`npm run build:snake`、`npm run build:peg-solitaire`、`npm run build:blackjack` で確認し、GitHub Actionsでも実行します。
+このコマンドはJavaScriptの構文、TypeScriptの型検査、Node.js組み込みの自動テストを確認します。Rustの既存テストは `cargo test --manifest-path src/games/same-game/Cargo.toml --locked`、C#ゲームのテストは各ゲームの `dotnet test` プロジェクトで実行し、GitHub Actionsでも確認します。静的ビルドは `npm run build`、`npm run build:snake`、各C#ゲームの `npm run build:<game-id>` などで確認し、GitHub Actionsでも実行します。
 
 ## GitHubの初回設定
 
@@ -66,7 +75,7 @@ Pull Requestのビルドは本番Pagesを更新しません。生成物はAction
 
 ## ゲームを追加するとき
 
-ゲームの仕様と完了条件をIssueに書きます。各ゲームの実装は src/games/<game-id>/ にまとめ、ルールや状態を扱うロジックには自動テストを用意します。JavaScriptはNode.js組み込みの `node --test`、Rustは `cargo test`、C#/.NETは `dotnet test` を使います。ほかの言語やフレームワークの場合は、Issueで選定理由と標準的なテスト方法を説明します。テストと静的ビルドは必要なSDK・ツールを含めてCIでも実行します。既存の `npm run check` も引き続き必須です。操作方法、開始・終了条件、やり直し方法も利用者に分かるようにします。
+ゲームの仕様と完了条件をIssueに書きます。各ゲームの実装は src/games/<game-id>/ にまとめ、ルールや状態を扱うロジックには言語に合った自動テストを用意します。JavaScriptはNode.js組み込みの `node --test`、Rustは `cargo test`、C#/.NETは `dotnet test` を使います。ほかの言語やフレームワークの場合は、Issueで選定理由と標準的なテスト方法を説明します。テストと静的ビルドは必要なSDK・ツールを含めてCIでも実行します。既存の `npm run check` も引き続き必須です。操作方法、開始・終了条件、やり直し方法も利用者に分かるようにします。
 
 画面を確認するときは、キーボード操作、タッチ操作、狭い画面での表示も確認項目に含めます。
 
