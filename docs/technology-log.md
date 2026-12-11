@@ -43,6 +43,7 @@
 | [フリーセル](../src/games/freecell/) | 意図的な技術試行 | ブラウザー標準のWeb Components。Custom ElementとShadow DOMでゲームUI・スタイルを囲み、HTML/CSS/JavaScriptの静的配信で動かす。 | 外部UIランタイムなしでコンポーネントの初期化・破棄とスタイル分離を試す。カードの状態とルールをUIから独立させ、空きセル・空列の数から複数枚移動の上限を判定する。 | [#89](https://github.com/hayashihiroki-paya/static-minigame/issues/89) |
 | [エアホッケー](../src/games/air-hockey/) | 意図的な技術試行 | Matter.js 0.20.0で剛体の衝突・反発を扱い、盤面はCanvas 2Dで描画する。Viteでゲーム単位の静的ファイルを作る。 | 自作物理・Phaserの物理機能と比べ、外部物理ライブラリに任せる範囲を試す。得点ルールと描画を分離し、Matter.jsをゲーム用バンドルに閉じ込めて初回表示への影響を抑える。 | [#91](https://github.com/hayashihiroki-paya/static-minigame/issues/91) |
 | [海戦ゲーム](../src/games/battleship/) | 意図的な技術試行 | .NET 10のWebAssembly Browser App。Blazorを使わず、JavaScriptの`dotnet.js`からC#の`[JSExport]`メソッドを呼び、JSONスナップショットで画面状態を受け渡す。C#ルールをxUnitでテストし、静的配信には`dotnet publish`を使う。 | BlazorではRazorコンポーネントが担当する画面描画を、この方式では既存のHTML・CSS・JavaScriptに任せる。C#との境界を少ない呼び出しにし、1回の操作で盤面全体をJSONとして渡す。計測値と制約は下記に記録する。 | [#93](https://github.com/hayashihiroki-paya/static-minigame/issues/93) |
+| [落ち物パズル](../src/games/falling-blocks/) | 意図的な技術試行 | Go 1.27.0の公式WebAssemblyツールチェーンと`syscall/js`。Goの標準テストで盤面ルールを確認し、JavaScriptのCanvas 2D描画へJSONスナップショットを渡す。ゲームページを開くまでGoランタイムとWASMを要求しない。 | `js.Func`でJavaScriptから呼べる関数を作り、Go側に参照を保持してGCによる回収を防ぐ。操作ごとに盤面状態をJSONとして返すため、JavaScriptはGoの可変メモリーを直接変更しない。落下時刻はフレーム数でなく経過ミリ秒で管理し、固定シードと時間入力を使ってゲームルールを再現可能にテストする。CIの配信量・起動時間・操作確認結果は下記に記録する。 | [#95](https://github.com/hayashihiroki-paya/static-minigame/issues/95) |
 
 ### 海戦ゲームでの計測結果
 
@@ -55,6 +56,18 @@
 - ローカルの発行環境には`wasm-tools`ワークロードを導入できず、`dotnet publish`は最適化なしの警告を出しました。CIではワークロードを導入します。そのため、記載したサイズ・時間は最適化済みCI成果物の測定ではなく、今回のローカル静的ビルドの基準値です。
 
 この方式は、ホーム画面を軽く保ちながらC#でルールを実行できる一方、.NETランタイムはゲームを開いた時点で初回ダウンロードされます。HTML・CSS・JavaScript側でフォーカス移動や読み上げ、描画も実装する必要があり、C#のUIコンポーネントを使うBlazorより表示層の責務がJavaScript側に残ります。
+
+### 落ち物パズルでの計測結果
+
+GitHub Actions run #130で、Headless Chrome 158、幅320px・高さ800px、キャッシュ無効のローカルHTTPサーバーを使って確認しました。サーバーはGitHub Pagesの`/static-minigame/`配下URLを再現し、HTTP圧縮は有効にしていません。転送量には各応答のヘッダーが含まれます。
+
+- ホーム画面の初期転送量は25,324 bytesで、GoランタイムとWASMの要求は0件でした。
+- ホームカードをクリックしてゲームが操作可能になるまで361.2msでした。ゲームページを開いてからの初期化印までは344.8msです。これはCIのローカル配信を一度測った値で、公開環境の通信時間を表しません。
+- ゲームページの転送量は4,670,497 bytesで、GoランタイムとWASMはそれぞれ1回ずつ要求されました。ビルドしたWASMは4,635,644 bytes、`wasm_exec.js`は16,992 bytesです。HTML・CSS・JavaScript・WASM・ランタイム本体の合計は未圧縮で4,668,997 bytesでした。
+- キーボードの左移動と回転、画面上ボタンでの下移動と再開、幅320pxでの横はみ出しなし、Canvasのアクセシブル名を確認しました。物理端末のタッチ操作は未確認です。
+- 圧縮を使う公開環境では転送量が変わります。実際のPages配信やネットワーク速度での起動時間は、このローカルCI計測からは判断できません。
+
+この構成では、初回のホーム表示にGoランタイムとWASMを含めず、ゲームを選んだ時だけ取得します。その代わり、選択後は約4.67MBの未圧縮資産を読み込んでからプレイを開始します。転送量を下げる場合は、静的ホスト側の圧縮や別の配布方法を実環境で測定して比較する必要があります。
 
 ## 今後の更新方法
 

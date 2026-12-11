@@ -1,0 +1,215 @@
+/* このページはホーム画面と別の静的HTMLなので、ゲーム画面の見た目をここで閉じます。 */
+:root {
+  color-scheme: light;
+  font-family: "Noto Sans JP", "Yu Gothic", sans-serif;
+  color: #1d2939;
+  background: #f2f5fa;
+  font-synthesis: none;
+}
+
+/* 幅を固定しすぎず、狭い画面では盤面の周りだけを縮めます。 */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+a {
+  font: inherit;
+}
+
+.game-page {
+  width: min(100% - 32px, 760px);
+  margin: 0 auto;
+  padding: 28px 0 56px;
+}
+
+.home-link {
+  display: inline-block;
+  color: #2454a6;
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.game-header {
+  margin: 28px 0 22px;
+  text-align: center;
+}
+
+.game-eyebrow {
+  margin: 0 0 8px;
+  color: #52657f;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.game-header h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 7vw, 2.4rem);
+}
+
+.game-intro {
+  margin: 10px 0 0;
+  color: #52657f;
+}
+
+.game-card,
+.learning-note {
+  border: 1px solid #d9e0eb;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgb(24 39 75 / 8%);
+}
+
+.game-card {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(14px, 4vw, 24px);
+}
+
+.game-status {
+  display: flex;
+  width: min(100%, 300px);
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.game-status p {
+  margin: 0;
+  color: #52657f;
+}
+
+.game-status strong {
+  margin-left: 6px;
+  color: #1d2939;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Canvasの実際の描画座標は300×600、CSSでは端末幅に合わせて縮小します。 */
+#game-board {
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
+  border: 3px solid #293b56;
+  border-radius: 8px;
+  background: #101827;
+  touch-action: manipulation;
+}
+
+#game-board:focus-visible,
+button:focus-visible,
+.home-link:focus-visible {
+  outline: 3px solid #e08a00;
+  outline-offset: 3px;
+}
+
+.feedback {
+  width: min(100%, 340px);
+  min-height: 1.5em;
+  margin: 0;
+  color: #263b5b;
+  font-weight: 700;
+  text-align: center;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(56px, 72px));
+  gap: 8px;
+  justify-content: center;
+}
+
+.control-button,
+.restart-button {
+  min-height: 48px;
+  border: 1px solid #31558a;
+  border-radius: 10px;
+  color: #173d77;
+  background: #edf4ff;
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.control-button:hover:not(:disabled),
+.restart-button:hover:not(:disabled) {
+  background: #dbeaff;
+}
+
+.control-button:disabled,
+.restart-button:disabled {
+  cursor: wait;
+  opacity: 0.58;
+}
+
+.control-button--rotate {
+  grid-column: 2 / 3;
+  font-size: 0.95rem;
+}
+
+.restart-button {
+  width: min(100%, 240px);
+  min-height: 46px;
+  color: #fff;
+  background: #2454a6;
+}
+
+.restart-button:hover:not(:disabled) {
+  color: #fff;
+  background: #173d77;
+}
+
+.game-help {
+  max-width: 480px;
+  margin: 0;
+  color: #52657f;
+  font-size: 0.93rem;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.learning-note {
+  margin-top: 20px;
+  padding: 18px clamp(16px, 4vw, 24px);
+}
+
+.learning-note h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.learning-note ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.25rem;
+  color: #52657f;
+  line-height: 1.6;
+}
+
+.license-link {
+  margin: 16px 0 0;
+  color: #52657f;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+@media (max-width: 380px) {
+  .game-page {
+    width: min(100% - 20px, 760px);
+  }
+
+  .game-card {
+    padding: 14px 10px;
+  }
+}

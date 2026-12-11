@@ -17,6 +17,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Go 1.27.0を設定
+        uses: actions/setup-go@v5
+        with:
+          go-version: 1.27.0
       - name: Node.jsを設定
         uses: actions/setup-node@v4
         with:
@@ -44,6 +48,9 @@ jobs:
         run: dotnet test tests/Blackjack.Tests/Blackjack.Tests.csproj --configuration Release
       - name: 海戦ゲームのC#ルールテスト
         run: dotnet test tests/Battleship.Tests/Battleship.Tests.csproj --configuration Release
+      - name: 落ち物パズルのGoルールテスト
+        run: go test ./...
+        working-directory: src/games/falling-blocks
       - name: 品質チェックを実行
         run: npm run check
       - name: ライツアウトの静的ファイルをビルド
@@ -64,6 +71,10 @@ jobs:
         run: npm run build:blackjack
       - name: 海戦ゲームの静的ファイルをビルド
         run: npm run build:battleship
+      - name: Go WebAssembly落ち物パズルを静的ビルド
+        run: npm run build:falling-blocks
+      - name: 落ち物パズルのブラウザー確認と計測
+        run: node scripts/check-falling-blocks-browser.js
       - name: さめがめのWASM静的ファイルをビルド
         run: npm run build:same-game
       # mainへのpushだけ公開用のサイト一式を組み立て、PRの内容は本番公開しません。
@@ -81,6 +92,10 @@ jobs:
           test -f artifacts/pages-site/dist/games/peg-solitaire/index.html
           test -f artifacts/pages-site/dist/games/blackjack/index.html
           test -f artifacts/pages-site/dist/games/battleship/index.html
+          test -f artifacts/pages-site/dist/games/falling-blocks/index.html
+          test -f artifacts/pages-site/dist/games/falling-blocks/falling-blocks.wasm
+          test -f artifacts/pages-site/dist/games/falling-blocks/wasm_exec.js
+          test -f artifacts/pages-site/dist/games/falling-blocks/GO-LICENSE.txt
           test -f artifacts/pages-site/dist/games/air-hockey/index.html
           test -f artifacts/pages-site/dist/games/air-hockey/THIRD-PARTY-LICENSES.txt
       - name: GitHub Pages用の成果物を保存

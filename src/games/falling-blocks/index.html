@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Go WebAssemblyで作った落ち物パズルです。" />
+    <title>落ち物パズル | ミニゲーム集</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <main class="game-page">
+      <a class="home-link" href="../../../">← ミニゲーム集へ戻る</a>
+      <header class="game-header">
+        <p class="game-eyebrow">GO + WEBASSEMBLY</p>
+        <h1>落ち物パズル</h1>
+        <p class="game-intro">ブロックを動かして横一列をそろえよう。</p>
+      </header>
+
+      <section class="game-card" aria-label="落ち物パズル">
+        <div class="game-status" aria-label="ゲームの記録">
+          <p>得点 <strong id="score-value">0</strong></p>
+          <p>消した行 <strong id="lines-value">0</strong></p>
+        </div>
+
+        <canvas
+          id="game-board"
+          width="300"
+          height="600"
+          role="img"
+          aria-label="10列20行のゲーム盤面。ブロックの種類はマス内の文字でも区別できます。"
+          aria-describedby="game-help game-feedback"
+          tabindex="0"
+        ></canvas>
+
+        <p id="game-feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true">
+          ゲームを準備しています。
+        </p>
+
+        <div class="controls" aria-label="ゲーム操作">
+          <button class="control-button" type="button" data-action="left" aria-label="左へ移動" disabled>←</button>
+          <button class="control-button" type="button" data-action="down" aria-label="下へ移動" disabled>↓</button>
+          <button class="control-button" type="button" data-action="right" aria-label="右へ移動" disabled>→</button>
+          <button class="control-button control-button--rotate" type="button" data-action="rotate" disabled>回転</button>
+        </div>
+
+        <button id="restart-button" class="restart-button" type="button" disabled>最初から遊ぶ</button>
+        <p id="game-help" class="game-help">
+          キーボード: ← → で移動、↓ で一段下げる、↑ または X で回転。画面上のボタンも使えます。
+        </p>
+      </section>
+
+      <aside class="learning-note" aria-labelledby="learning-heading">
+        <h2 id="learning-heading">今回の学習ポイント</h2>
+        <ul>
+          <li><code>game</code>パッケージに盤面ルールを分けると、シードと操作を固定して再現可能なGoテストを書けます。</li>
+          <li><code>syscall/js</code>でGo関数をJavaScriptへ公開し、保持した<code>js.Func</code>の呼び出しから盤面全体のJSONスナップショットを返します。画面側はGoの内部メモリーを直接変更しません。</li>
+          <li><code>requestAnimationFrame</code>の回数ではなく経過ミリ秒をGoへ渡して落下を進めます。フレームの小数ミリ秒も次回へ持ち越すので、描画速度が変わっても時間を少しずつ失いません。</li>
+        </ul>
+      </aside>
+      <p class="license-link"><a href="./GO-LICENSE.txt">Goランタイムのライセンス</a></p>
+    </main>
+  </body>
+</html>
