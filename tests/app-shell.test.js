@@ -187,6 +187,26 @@ const airHockeyLicense = await readFile(
   new URL("../src/games/air-hockey/public/THIRD-PARTY-LICENSES.txt", import.meta.url),
   "utf8",
 );
+const battleshipPage = await readFile(
+  new URL("../src/games/battleship/Battleship.Web/wwwroot/index.html", import.meta.url),
+  "utf8",
+);
+const battleshipMain = await readFile(
+  new URL("../src/games/battleship/Battleship.Web/wwwroot/main.js", import.meta.url),
+  "utf8",
+);
+const battleshipStyles = await readFile(
+  new URL("../src/games/battleship/Battleship.Web/wwwroot/style.css", import.meta.url),
+  "utf8",
+);
+const battleshipProject = await readFile(
+  new URL("../src/games/battleship/Battleship.Web/Battleship.Web.csproj", import.meta.url),
+  "utf8",
+);
+const battleshipRules = await readFile(
+  new URL("../src/games/battleship/Battleship.Core/BattleshipGame.cs", import.meta.url),
+  "utf8",
+);
 const technologyLog = await readFile(new URL("../docs/technology-log.md", import.meta.url), "utf8");
 
 test("home page declares Japanese as its language", () => {
@@ -674,4 +694,60 @@ test("Matter.jsの読み込みと物理処理はエアホッケー専用のモ�
   assert.match(airHockeyLicense, /Copyright \(c\) Liam Brummitt and contributors/);
   assert.equal(packageManifest.dependencies["matter-js"], "0.20.0");
   assert.match(technologyLog, /\[エアホッケー\].*Matter\.js 0\.20\.0/);
+});
+
+test("海戦ゲームのホームカードは追加し、.NETランタイムはホームから読み込まない", () => {
+  // ゲーム一覧には入口だけを置き、重いWASMランタイムの取得はゲームページを開くまで遅らせます。
+  assert.match(page, /game-card__number[^>]*>34<\/p>/);
+  assert.match(page, /<h3>海戦ゲーム<\/h3>/);
+  assert.match(page, /aria-label="海戦ゲームで遊ぶ"/);
+  assert.match(page, /href="\.\/dist\/games\/battleship\/"/);
+  assert.doesNotMatch(page, /battleship\/main\.js|dotnet\.js|\.wasm/);
+});
+
+test("海戦ゲームはBlazorを使わず、専用ページのJavaScriptからC#を起動する", () => {
+  // C#のブラウザー向けアプリと画面を分け、ホーム画面にWASMの起動コードを持たせません。
+  assert.match(battleshipPage, /<html lang="ja">/);
+  assert.match(battleshipPage, /<title>海戦ゲーム \| ミニゲーム集<\/title>/);
+  assert.match(battleshipPage, /<script type="module" src="\.\/main\.js"><\/script>/);
+  assert.match(battleshipPage, /href="\.\.\/\.\.\/\.\.\/index\.html"/);
+  assert.doesNotMatch(battleshipPage, /https?:\/\//);
+  assert.match(battleshipProject, /Microsoft\.NET\.Sdk\.WebAssembly/);
+  assert.match(battleshipProject, /<TargetFramework>net10\.0<\/TargetFramework>/);
+  assert.match(battleshipProject, /<InvariantGlobalization>true<\/InvariantGlobalization>/);
+  assert.match(battleshipMain, /import \{ dotnet \} from "\.\/_framework\/dotnet\.js"/);
+  assert.match(battleshipMain, /getAssemblyExports/);
+  assert.match(battleshipMain, /StartNewGame/);
+  assert.match(battleshipMain, /FireAt/);
+  assert.match(battleshipRules, /TakePlayerShot/);
+  assert.match(technologyLog, /\[海戦ゲーム\].*WebAssembly Browser App.*JSExport/);
+});
+
+test("海戦ゲームはキーボード・タッチ・狭い画面に対応する", () => {
+  // 盤面の矢印移動、タッチ向けの押下設定、スマートフォン幅の配置を確認します。
+  assert.match(battleshipPage, /aria-live="polite"/);
+  assert.match(battleshipPage, /新しい対局/);
+  assert.match(battleshipMain, /ArrowUp/);
+  assert.match(battleshipMain, /ArrowDown/);
+  assert.match(battleshipMain, /ArrowLeft/);
+  assert.match(battleshipMain, /ArrowRight/);
+  assert.match(battleshipPage, /EnterまたはSpace/);
+  assert.match(battleshipStyles, /touch-action: manipulation/);
+  assert.match(battleshipStyles, /min-width: 24px/);
+  assert.match(battleshipStyles, /min-width: 270px/);
+  assert.match(battleshipStyles, /grid-template-columns: repeat\(10, minmax\(24px, 1fr\)\)/);
+  assert.match(battleshipStyles, /:focus-visible/);
+  assert.match(battleshipStyles, /@media \(max-width: 760px\)/);
+});
+
+test("海戦ゲームの.NETテストと静的ビルドをCIに含める", () => {
+  // 言語別テストとPagesの静的出力確認を一つのCI経路に揃えます。
+  assert.equal(
+    packageManifest.scripts["build:battleship"],
+    "node scripts/clean-battleship.js && dotnet publish src/games/battleship/Battleship.Web/Battleship.Web.csproj --configuration Release --output artifacts/battleship && node scripts/copy-battleship.js",
+  );
+  assert.match(ciWorkflow, /dotnet workload install wasm-tools/);
+  assert.match(ciWorkflow, /dotnet test tests\/Battleship\.Tests\/Battleship\.Tests\.csproj/);
+  assert.match(ciWorkflow, /npm run build:battleship/);
+  assert.match(ciWorkflow, /dist\/games\/battleship\/index\.html/);
 });

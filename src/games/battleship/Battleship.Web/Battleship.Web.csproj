@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- 画面には既定の数値と固定文言だけを使うため、配信用ICUデータを省きます。 -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- バンドラーは使わず、dotnet publishの静的出力をそのまま配信します。 -->
+    <WasmEnableHotReload>false</WasmEnableHotReload>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Battleship.Core/Battleship.Core.csproj" />
+  </ItemGroup>
+</Project>

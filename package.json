@@ -20,6 +20,7 @@
     "build:connect-four": "vite build --config vite.connect-four.config.js",
     "build:peg-solitaire": "dotnet publish src/games/peg-solitaire/PegSolitaire.Web/PegSolitaire.Web.csproj --configuration Release --output artifacts/peg-solitaire && node scripts/copy-peg-solitaire.js",
     "build:blackjack": "dotnet publish src/games/blackjack/Blackjack.Web/Blackjack.Web.csproj --configuration Release --output artifacts/blackjack && node scripts/copy-blackjack.js",
+    "build:battleship": "node scripts/clean-battleship.js && dotnet publish src/games/battleship/Battleship.Web/Battleship.Web.csproj --configuration Release --output artifacts/battleship && node scripts/copy-battleship.js",
     "build:same-game:wasm": "wasm-pack build src/games/same-game --target web --release --no-opt --out-dir pkg --out-name same_game",
     "build:same-game": "npm run build:same-game:wasm && vite build --config vite.same-game.config.js"
   },

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="10×10の海域で艦隊を探し、CPUと対戦する海戦ゲームです。"
+    />
+    <title>海戦ゲーム | ミニゲーム集</title>
+    <link rel="stylesheet" href="./style.css" />
+    <!-- .NETランタイムはこの専用ページでのみ起動し、ホーム画面からは読み込みません。 -->
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <main class="game-page">
+      <a class="back-link" href="../../../index.html">← ミニゲーム一覧へ戻る</a>
+
+      <header class="game-header">
+        <p class="eyebrow">BATTLESHIP</p>
+        <h1>海戦ゲーム</h1>
+        <p class="game-description">
+          相手の艦隊が隠れているマスを探して攻撃し、すべて撃沈しましょう。
+        </p>
+      </header>
+
+      <section class="game-controls" aria-label="対局の操作">
+        <div>
+          <p class="status-label">対局状況</p>
+          <p id="game-status" class="game-status" role="status">読み込み中</p>
+        </div>
+        <button id="restart-game" class="restart-button" type="button" disabled>
+          新しい対局
+        </button>
+      </section>
+
+      <p id="game-message" class="game-message" role="status" aria-live="polite" aria-atomic="true">
+        .NET WebAssemblyを読み込んでいます。
+      </p>
+
+      <section class="boards" aria-label="ゲーム盤面">
+        <section class="board-card" aria-labelledby="player-board-title">
+          <div class="board-heading">
+            <h2 id="player-board-title">あなたの海域</h2>
+            <p>残りの艦 <strong id="player-ships">—</strong></p>
+          </div>
+          <div id="player-board" class="board-grid" role="group" aria-label="あなたの海域の状態"></div>
+        </section>
+
+        <section class="board-card" aria-labelledby="enemy-board-title">
+          <div class="board-heading">
+            <h2 id="enemy-board-title">相手の海域</h2>
+            <p>残りの艦 <strong id="cpu-ships">—</strong></p>
+          </div>
+          <div
+            id="enemy-board"
+            class="board-grid enemy-board"
+            role="group"
+            aria-label="相手の海域。矢印キーで移動し、EnterまたはSpaceで攻撃します。"
+          ></div>
+        </section>
+      </section>
+
+      <section class="legend" aria-labelledby="legend-title">
+        <h2 id="legend-title">マスの見方</h2>
+        <ul>
+          <li><span class="legend-symbol legend-symbol--unknown" aria-hidden="true">・</span>未攻撃</li>
+          <li><span class="legend-symbol legend-symbol--ship" aria-hidden="true">■</span>自艦</li>
+          <li><span class="legend-symbol legend-symbol--miss" aria-hidden="true">○</span>外れ</li>
+          <li><span class="legend-symbol legend-symbol--hit" aria-hidden="true">×</span>命中</li>
+          <li><span class="legend-symbol legend-symbol--sunk" aria-hidden="true">沈</span>撃沈</li>
+        </ul>
+        <p>艦隊の配置は対局ごとに変わります。艦は重ならず、隣り合う場合があります。</p>
+      </section>
+    </main>
+  </body>
+</html>

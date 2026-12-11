@@ -26,6 +26,8 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+      - name: .NET WebAssemblyビルドツールを設定
+        run: dotnet workload install wasm-tools --skip-manifest-update --disable-parallel
       - name: RustとWebAssemblyターゲットを設定
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -40,6 +42,8 @@ jobs:
         run: dotnet test tests/PegSolitaire.Tests/PegSolitaire.Tests.csproj --configuration Release
       - name: ブラックジャックのC#・Blazorテスト
         run: dotnet test tests/Blackjack.Tests/Blackjack.Tests.csproj --configuration Release
+      - name: 海戦ゲームのC#ルールテスト
+        run: dotnet test tests/Battleship.Tests/Battleship.Tests.csproj --configuration Release
       - name: 品質チェックを実行
         run: npm run check
       - name: ライツアウトの静的ファイルをビルド
@@ -58,6 +62,8 @@ jobs:
         run: npm run build:peg-solitaire
       - name: ブラックジャックの静的ファイルをビルド
         run: npm run build:blackjack
+      - name: 海戦ゲームの静的ファイルをビルド
+        run: npm run build:battleship
       - name: さめがめのWASM静的ファイルをビルド
         run: npm run build:same-game
       # mainへのpushだけ公開用のサイト一式を組み立て、PRの内容は本番公開しません。
@@ -74,6 +80,7 @@ jobs:
           test -f artifacts/pages-site/index.html
           test -f artifacts/pages-site/dist/games/peg-solitaire/index.html
           test -f artifacts/pages-site/dist/games/blackjack/index.html
+          test -f artifacts/pages-site/dist/games/battleship/index.html
           test -f artifacts/pages-site/dist/games/air-hockey/index.html
           test -f artifacts/pages-site/dist/games/air-hockey/THIRD-PARTY-LICENSES.txt
       - name: GitHub Pages用の成果物を保存
