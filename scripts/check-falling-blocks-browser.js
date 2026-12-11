@@ -85,6 +85,15 @@ const harness = `<!doctype html>
           afterButton[index].x === cell.x && afterButton[index].y === cell.y + 1,
         );
 
+        // 再開操作は画面側のイベント処理なので、Goのルールテストとは別に実際のボタンを押して確認します。
+        gameWindow.document.querySelector("#restart-button").click();
+        const restartedState = JSON.parse(api.state());
+        const restartButtonWorked = restartedState.active !== null
+          && restartedState.score === 0
+          && restartedState.linesCleared === 0
+          && !restartedState.gameOver
+          && gameWindow.document.querySelector("#game-feedback").textContent.includes("新しいゲームを開始しました");
+
         const resourceMetrics = measure(gameWindow);
         const gameResources = resourceMetrics.resources;
         const result = {
@@ -103,6 +112,7 @@ const harness = `<!doctype html>
           keyboardMovedLeft,
           keyboardRotated,
           onScreenButtonMovedDown: buttonMovedDown,
+          restartButtonWorked,
           narrowViewportFits: gameWindow.document.documentElement.scrollWidth <= gameWindow.innerWidth,
           canvasHasAccessibleName: Boolean(board.getAttribute("aria-label")),
         };
@@ -112,6 +122,7 @@ const harness = `<!doctype html>
         if (!result.keyboardMovedLeft) throw new Error("キーボードの左移動を確認できません。");
         if (!result.keyboardRotated) throw new Error("キーボードの回転を確認できません。");
         if (!result.onScreenButtonMovedDown) throw new Error("画面上の下移動ボタンを確認できません。");
+        if (!result.restartButtonWorked) throw new Error("最初から遊ぶボタンがゲームを再開できません。");
         if (!result.narrowViewportFits) throw new Error("320px幅で横スクロールが発生しています。");
         if (!result.canvasHasAccessibleName) throw new Error("Canvasのアクセシブル名がありません。");
         finish(result);
