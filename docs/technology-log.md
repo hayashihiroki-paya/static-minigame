@@ -43,6 +43,7 @@
 | [フリーセル](../src/games/freecell/) | 意図的な技術試行 | ブラウザー標準のWeb Components。Custom ElementとShadow DOMでゲームUI・スタイルを囲み、HTML/CSS/JavaScriptの静的配信で動かす。 | 外部UIランタイムなしでコンポーネントの初期化・破棄とスタイル分離を試す。カードの状態とルールをUIから独立させ、空きセル・空列の数から複数枚移動の上限を判定する。 | [#89](https://github.com/hayashihiroki-paya/static-minigame/issues/89) |
 | [エアホッケー](../src/games/air-hockey/) | 意図的な技術試行 | Matter.js 0.20.0で剛体の衝突・反発を扱い、盤面はCanvas 2Dで描画する。Viteでゲーム単位の静的ファイルを作る。 | 自作物理・Phaserの物理機能と比べ、外部物理ライブラリに任せる範囲を試す。得点ルールと描画を分離し、Matter.jsをゲーム用バンドルに閉じ込めて初回表示への影響を抑える。 | [#91](https://github.com/hayashihiroki-paya/static-minigame/issues/91) |
 | [海戦ゲーム](../src/games/battleship/) | 意図的な技術試行 | .NET 10のWebAssembly Browser App。Blazorを使わず、JavaScriptの`dotnet.js`からC#の`[JSExport]`メソッドを呼び、JSONスナップショットで画面状態を受け渡す。C#ルールをxUnitでテストし、静的配信には`dotnet publish`を使う。 | BlazorではRazorコンポーネントが担当する画面描画を、この方式では既存のHTML・CSS・JavaScriptに任せる。C#との境界を少ない呼び出しにし、1回の操作で盤面全体をJSONとして渡す。計測値と制約は下記に記録する。 | [#93](https://github.com/hayashihiroki-paya/static-minigame/issues/93) |
+| [落ち物パズル](../src/games/falling-blocks/) | 意図的な技術試行 | Go 1.27.0の公式WebAssemblyツールチェーンと`syscall/js`。Goの標準テストで盤面ルールを確認し、JavaScriptのCanvas 2D描画へJSONスナップショットを渡す。ゲームページを開くまでGoランタイムとWASMを要求しない。 | Goの`js.Func`で関数を公開し、ブラウザーの時計を経過ミリ秒として渡す。Go・Rust・.NETのブラウザー連携方法と実行時サイズを比較する。転送量と起動時間はCI成果物をビルドし、同じ環境で測定した結果を下記に追記する。 | [#95](https://github.com/hayashihiroki-paya/static-minigame/issues/95) |
 
 ### 海戦ゲームでの計測結果
 
