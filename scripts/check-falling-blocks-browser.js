@@ -191,7 +191,34 @@ const browser = spawn(chrome, [
   "--remote-allow-origins=*",
   `--user-data-dir=${browserProfile}`,
   "about:blank",
-], { stdio: ["ignore", "pipe", "pipe"] });
+], { stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
+
+// Linux版Chromeは複数の子プロセスを起動するため、親だけでなく同じプロセスグループを終了します。
+// 子プロセスがプロファイルを書き込み中のまま一時ディレクトリを削除すると、CIが失敗します。
+function signalBrowserGroup(signal) {
+  if (!browser.pid) return;
+  if (process.platform === "win32") {
+    if (browser.exitCode === null) browser.kill(signal);
+    return;
+  }
+  try {
+    process.kill(-browser.pid, signal);
+  } catch (error) {
+    if (error.code !== "ESRCH") throw error;
+  }
+}
+
+function browserGroupExists() {
+  if (!browser.pid) return false;
+  if (process.platform === "win32") return browser.exitCode === null;
+  try {
+    process.kill(-browser.pid, 0);
+    return true;
+  } catch (error) {
+    if (error.code === "ESRCH") return false;
+    throw error;
+  }
+}
 
 let browserErrors = "";
 browser.stderr.setEncoding("utf8").on("data", (chunk) => { browserErrors = (browserErrors + chunk).slice(-4000); });
@@ -285,17 +312,18 @@ try {
   console.log(JSON.stringify(result, null, 2));
 } finally {
   devToolsSocket?.close();
-  if (browser.exitCode === null) {
-    const browserExit = new Promise((resolve) => browser.once("exit", resolve));
-    browser.kill("SIGTERM");
+  signalBrowserGroup("SIGTERM");
+  const shutdownDeadline = Date.now() + 2000;
+  while (browserGroupExists() && Date.now() < shutdownDeadline) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  if (browserGroupExists()) signalBrowserGroup("SIGKILL");
+  if (browser.exitCode === null && browser.signalCode === null) {
     await Promise.race([
-      browserExit,
-      new Promise((resolve) => setTimeout(() => {
-        browser.kill("SIGKILL");
-        resolve();
-      }, 2000)),
+      new Promise((resolve) => browser.once("exit", resolve)),
+      new Promise((resolve) => setTimeout(resolve, 1000)),
     ]);
   }
   await new Promise((resolve) => server.close(resolve));
-  await rm(browserProfile, { recursive: true, force: true });
+  await rm(browserProfile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
