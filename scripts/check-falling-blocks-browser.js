@@ -19,6 +19,7 @@ const harness = `<!doctype html>
     const frame = document.querySelector("#app");
     let phase = "home";
     let homeMetrics;
+    let homeClickTime;
     let completed = false;
 
     function measure(windowObject) {
@@ -48,6 +49,7 @@ const harness = `<!doctype html>
         phase = "game";
         const link = home.document.querySelector('a[href="./dist/games/falling-blocks/"]');
         if (!link) throw new Error("ホーム画面に落ち物パズルのリンクがありません。");
+        homeClickTime = home.performance.timeOrigin + home.performance.now();
         link.click();
       } catch (error) {
         fail(error.message);
@@ -94,6 +96,7 @@ const harness = `<!doctype html>
           game: {
             transferBytes: resourceMetrics.transferBytes,
             interactiveMs: Math.round(interactiveMark.startTime * 100) / 100,
+            clickToInteractiveMs: Math.round((gameWindow.performance.timeOrigin + interactiveMark.startTime - homeClickTime) * 100) / 100,
             wasmRequests: gameResources.filter((url) => url.endsWith("falling-blocks.wasm")).length,
             runtimeRequests: gameResources.filter((url) => url.endsWith("wasm_exec.js")).length,
           },
