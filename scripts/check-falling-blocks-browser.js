@@ -186,45 +186,116 @@ const browser = spawn(chrome, [
   "--disable-gpu",
   "--disable-dev-shm-usage",
   "--no-first-run",
+  "--remote-debugging-address=127.0.0.1",
+  "--remote-debugging-port=0",
+  "--remote-allow-origins=*",
   `--user-data-dir=${browserProfile}`,
-  "--timeout=22000",
-  "--dump-dom",
-  `http://127.0.0.1:${port}/__falling-blocks-check__`,
+  "about:blank",
 ], { stdio: ["ignore", "pipe", "pipe"] });
 
-let browserOutput = "";
 let browserErrors = "";
-browser.stdout.setEncoding("utf8").on("data", (chunk) => { browserOutput += chunk; });
 browser.stderr.setEncoding("utf8").on("data", (chunk) => { browserErrors = (browserErrors + chunk).slice(-4000); });
+let spawnError = null;
+browser.once("error", (error) => { spawnError = error; });
+let devToolsSocket = null;
 
 try {
-  const exitCode = await new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => {
-      browser.kill("SIGKILL");
-      reject(new Error("Chromeの確認が時間切れになりました。"));
-    }, 30000);
-    browser.once("error", (error) => {
-      clearTimeout(timeout);
-      reject(error);
-    });
-    browser.once("exit", (code) => {
-      clearTimeout(timeout);
-      resolve(code);
-    });
-  });
-  if (exitCode !== 0) throw new Error(`Chromeが終了コード${exitCode}で停止しました。\n${browserErrors}`);
+  // Chromeが選んだデバッグ用ポートを起動後にファイルから読み取ります。
+  const activePortPath = path.join(browserProfile, "DevToolsActivePort");
+  let debugPort = "";
+  const startupDeadline = Date.now() + 15000;
+  while (!debugPort && Date.now() < startupDeadline) {
+    if (spawnError) throw spawnError;
+    try {
+      [debugPort] = (await readFile(activePortPath, "utf8")).split(/\r?\n/);
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+  if (!debugPort) throw new Error(`Chrome DevToolsが起動しませんでした。\n${browserErrors}`);
 
-  const encodedResult = browserOutput.match(/data-falling-blocks-result="([^"]+)"/)?.[1];
-  assert.ok(
-    encodedResult,
-    `ブラウザー確認の結果がありません。\n要求: ${serverRequests.join(", ")}\nDOM: ${browserOutput.slice(-2500)}\nChrome: ${browserErrors}`,
-  );
+  // DevToolsの新規タブを作り、以降の画面操作と結果取得に同じ接続を使います。
+  const targetResponse = await fetch(`http://127.0.0.1:${debugPort}/json/new?about:blank`, { method: "PUT" });
+  if (!targetResponse.ok) {
+    throw new Error(`Chrome DevToolsのタブを作れませんでした: ${targetResponse.status} ${await targetResponse.text()}`);
+  }
+  const target = await targetResponse.json();
+  devToolsSocket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    devToolsSocket.addEventListener("open", resolve, { once: true });
+    devToolsSocket.addEventListener("error", reject, { once: true });
+  });
+
+  let nextCommandId = 0;
+  const pendingCommands = new Map();
+  devToolsSocket.addEventListener("message", (event) => {
+    const message = JSON.parse(event.data);
+    if (!message.id) return;
+    const pending = pendingCommands.get(message.id);
+    if (!pending) return;
+    clearTimeout(pending.timeout);
+    pendingCommands.delete(message.id);
+    if (message.error) pending.reject(new Error(message.error.message));
+    else pending.resolve(message.result);
+  });
+
+  // Chrome DevTools Protocolは要求IDで応答を対応付けるため、同じ接続で複数操作を安全に行えます。
+  function sendCommand(method, params = {}) {
+    return new Promise((resolve, reject) => {
+      const id = ++nextCommandId;
+      const timeout = setTimeout(() => {
+        pendingCommands.delete(id);
+        reject(new Error(`Chrome DevToolsの応答がありません: ${method}`));
+      }, 10000);
+      pendingCommands.set(id, { resolve, reject, timeout });
+      devToolsSocket.send(JSON.stringify({ id, method, params }));
+    });
+  }
+
+  async function evaluate(expression) {
+    const response = await sendCommand("Runtime.evaluate", {
+      expression,
+      returnByValue: true,
+      awaitPromise: true,
+    });
+    if (response.exceptionDetails) {
+      throw new Error(response.exceptionDetails.text ?? "ブラウザー内の確認コードで例外が発生しました。");
+    }
+    return response.result.value;
+  }
+
+  await sendCommand("Page.enable");
+  await sendCommand("Runtime.enable");
+  await sendCommand("Page.navigate", { url: `http://127.0.0.1:${port}/__falling-blocks-check__` });
+
+  // 非同期のWASM起動が終わるまでDevToolsからDOMの結果属性を定期的に読みます。
+  let encodedResult = null;
+  const resultDeadline = Date.now() + 25000;
+  while (!encodedResult && Date.now() < resultDeadline) {
+    encodedResult = await evaluate("document.documentElement.getAttribute('data-falling-blocks-result')");
+    if (!encodedResult) await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  if (!encodedResult) {
+    const pageState = await evaluate("document.documentElement.outerHTML");
+    throw new Error(`ブラウザー確認の結果がありません。\n要求: ${serverRequests.join(", ")}\nDOM: ${String(pageState).slice(-2500)}\nChrome: ${browserErrors}`);
+  }
   const result = JSON.parse(decodeURIComponent(encodedResult));
   assert.ok(!result.error, result.error ?? "ブラウザー確認に失敗しました。");
   console.log("落ち物パズルのブラウザー確認と計測:");
   console.log(JSON.stringify(result, null, 2));
 } finally {
-  browser.kill("SIGKILL");
+  devToolsSocket?.close();
+  if (browser.exitCode === null) {
+    const browserExit = new Promise((resolve) => browser.once("exit", resolve));
+    browser.kill("SIGTERM");
+    await Promise.race([
+      browserExit,
+      new Promise((resolve) => setTimeout(() => {
+        browser.kill("SIGKILL");
+        resolve();
+      }, 2000)),
+    ]);
+  }
   await new Promise((resolve) => server.close(resolve));
   await rm(browserProfile, { recursive: true, force: true });
 }
