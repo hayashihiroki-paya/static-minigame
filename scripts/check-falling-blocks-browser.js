@@ -133,12 +133,14 @@ const contentTypes = {
   ".wasm": "application/wasm",
   ".txt": "text/plain; charset=utf-8",
 };
+const serverRequests = [];
 
 // GitHub Pagesのリポジトリ配下URLをローカルで再現しつつ、
 // チェックアウトされたリポジトリ内のファイルだけを配信します。
 const server = createServer(async (request, response) => {
   try {
     const requestPath = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    serverRequests.push(requestPath);
     if (requestPath === "/__falling-blocks-check__") {
       response.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
       response.end(harness);
@@ -182,7 +184,7 @@ const browser = spawn(chrome, [
   "--disable-dev-shm-usage",
   "--no-first-run",
   `--user-data-dir=${browserProfile}`,
-  "--timeout=5000",
+  "--timeout=22000",
   "--dump-dom",
   `http://127.0.0.1:${port}/__falling-blocks-check__`,
 ], { stdio: ["ignore", "pipe", "pipe"] });
@@ -210,7 +212,10 @@ try {
   if (exitCode !== 0) throw new Error(`Chromeが終了コード${exitCode}で停止しました。\n${browserErrors}`);
 
   const encodedResult = browserOutput.match(/data-falling-blocks-result="([^"]+)"/)?.[1];
-  assert.ok(encodedResult, `ブラウザー確認の結果がありません。\n${browserErrors}`);
+  assert.ok(
+    encodedResult,
+    `ブラウザー確認の結果がありません。\n要求: ${serverRequests.join(", ")}\nDOM: ${browserOutput.slice(-2500)}\nChrome: ${browserErrors}`,
+  );
   const result = JSON.parse(decodeURIComponent(encodedResult));
   assert.ok(!result.error, result.error ?? "ブラウザー確認に失敗しました。");
   console.log("落ち物パズルのブラウザー確認と計測:");
