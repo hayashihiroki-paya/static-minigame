@@ -6,6 +6,7 @@
 
 - Node.js 24
 - npm
+- Go 1.27.0（落ち物パズルのルールテスト・WebAssemblyビルド用）
 - .NET 10 SDK（C#ゲームのテスト・ビルド用）
 
 海戦ゲームのWebAssembly発行を最適化する.NETツールを一度だけ導入します。
@@ -39,7 +40,12 @@ C#/.NET WebAssembly Browser Appを使う海戦ゲームは、Blazorコンポー�
     dotnet test tests/Battleship.Tests/Battleship.Tests.csproj
     npm run build:battleship
 
-生成物は `dist/games/lights-out/`、`dist/games/snake/`、`dist/games/peg-solitaire/`、`dist/games/blackjack/`、`dist/games/battleship/` に置き、ホーム画面から静的ファイルとして開きます。海戦ゲームはゲームページに入った時にだけ.NET WebAssemblyランタイムを読み込みます。bUnit 2.15.2はMITライセンスのBlazorコンポーネントテストライブラリで、ブラックジャックのテストプロジェクトだけが参照します。
+Goの落ち物パズルは、ルールを標準テストランナーで検証し、Go公式ツールチェーンからWebAssemblyと実行ランタイムを静的ファイルへ出力します。
+
+    go test ./...
+    npm run build:falling-blocks
+
+生成物は `dist/games/lights-out/`、`dist/games/snake/`、`dist/games/peg-solitaire/`、`dist/games/blackjack/`、`dist/games/battleship/`、`dist/games/falling-blocks/` に置き、ホーム画面から静的ファイルとして開きます。海戦ゲームと落ち物パズルは専用ゲームページに入った時にだけ各WebAssemblyランタイムを読み込みます。bUnit 2.15.2はMITライセンスのBlazorコンポーネントテストライブラリで、ブラックジャックのテストプロジェクトだけが参照します。
 
 ブラウザーでの確認は、リポジトリのルートでローカルHTTPサーバーを起動します。
 
@@ -53,7 +59,7 @@ Pull Requestにする前に、次のコマンドを実行します。
 
     npm run check
 
-このコマンドはJavaScriptの構文、TypeScriptの型検査、Node.js組み込みの自動テストを確認します。Rustの既存テストは `cargo test --manifest-path src/games/same-game/Cargo.toml --locked`、C#ゲームのテストは各ゲームの `dotnet test` プロジェクトで実行し、GitHub Actionsでも確認します。静的ビルドは `npm run build`、`npm run build:snake`、各C#ゲームの `npm run build:<game-id>` などで確認し、GitHub Actionsでも実行します。
+このコマンドはJavaScriptの構文、TypeScriptの型検査、Node.js組み込みの自動テストを確認します。Rustの既存テストは `cargo test --manifest-path src/games/same-game/Cargo.toml --locked`、Goのテストは `go test ./...`（`src/games/falling-blocks/` で実行）、C#ゲームのテストは各ゲームの `dotnet test` プロジェクトで実行し、GitHub Actionsでも確認します。静的ビルドは `npm run build`、`npm run build:snake`、各WebAssemblyゲームの `npm run build:<game-id>` などで確認し、GitHub Actionsでも実行します。
 
 ## GitHubの初回設定
 
